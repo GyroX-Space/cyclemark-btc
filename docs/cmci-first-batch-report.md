@@ -10,18 +10,19 @@ API Key：`~/.config/cmci/fred.env`（权限 600，不进入仓库）
 | 批次 | 内容 | 状态 |
 |---|---|---|
 | D1 | FRED/ALFRED 宏观数据（10 项） | 已接入（月度 vintage 快照） |
-| D2 | BTC/ETH 日线行情 | 已接入（Yahoo Finance 参考序列；Kraken 文件导入器已就绪） |
+| D2 | BTC/ETH 日线行情 | 已接入（Binance 公共 REST；Yahoo 保留为延伸参考） |
 | D3 | BTC 链上与供给 | 已接入（Blockchain.com，日频） |
-| D4 | 稳定币供应 | 已接入（DefiLlama） |
+| D4 | 稳定币供应 | 已接入（DefiLlama 总供应 + USDT/USDC/DAI/USDe 单币） |
 | D5 | 美国现货 BTC ETF 资金流与 AUM | 已接入（TFTC，CC BY 4.0） |
-| D6 | 数据集、回放、审计 | 已完成（`CMCI-CORE-2015` v2，已封存） |
+| D6 | 数据集、回放、审计 | 已完成（`CMCI-CORE-2015` v3，已封存） |
 
 执行命令：
 
 ```bash
-python scripts/cmci_first_batch.py --batches d2,d3,d4,d5,derived
-FRED_API_KEY=... python scripts/cmci_first_batch.py --batches d1,derived
-python scripts/cmci_build_core.py
+python scripts/cmci_first_batch.py --batches d2b,d4b
+python scripts/cmci_build_core.py --new-version
+python scripts/cmci_btc_cycles.py
+python scripts/cmci_relationships.py
 ```
 
 ## 2. 实际覆盖
@@ -48,8 +49,18 @@ python scripts/cmci_build_core.py
 | BTC_NETWORK_USAGE | 2015-01-01 | 2026-11-26 | 4,345 | L3 代理，复用链上交易数 |
 | STABLECOIN_TOTAL_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama，USD 计价 |
 | STABLECOIN_SUPPLY_CHANGE | 2017-11-30 | 2026-11-28 | 3,286 | 由总供应差分 |
+| STABLECOIN_USDT_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama 单币 |
+| STABLECOIN_USDC_SUPPLY | 2018-09-11 | 2026-11-28 | 3,001 | DefiLlama 单币 |
+| STABLECOIN_DAI_SUPPLY | 2019-11-19 | 2026-11-28 | 2,567 | DefiLlama 单币 |
+| STABLECOIN_USDE_SUPPLY | 2025-05-15 | 2026-11-28 | 563 | DefiLlama 单币，历史短 |
 | BTC_SPOT_ETF_NET_FLOW | 2024-01-11 | 2026-11-25 | 738 | TFTC |
 | BTC_SPOT_ETF_AUM | 2025-05-06 | 2026-11-25 | 393 | TFTC 仅近期提供 AUM |
+| BTC_USDT_CLOSE_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 日线收盘 |
+| BTC_USDT_VOLUME_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 单场所成交量 |
+| BTC_USDT_TRADES_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 成交笔数 |
+| ETH_USDT_CLOSE_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 日线收盘 |
+| ETH_USDT_VOLUME_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 单场所成交量 |
+| ETH_USDT_TRADES_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 成交笔数 |
 | BTC_USD_OHLCV | 2014-09-17 | 2026-11-28 | 4,456 | Yahoo，交易所参考序列 |
 | BTC_VOLUME | 2014-09-17 | 2026-11-28 | 4,456 | 单一交易场所口径 |
 | BTC_RETURN | 2014-09-18 | 2026-11-28 | 4,455 | 由收盘价计算 |
@@ -59,53 +70,65 @@ python scripts/cmci_build_core.py
 
 说明：
 
-- L5 通过 Yahoo 参考序列接入，`measurement_scope` 明确标记为单一交易场所，不是全市场指数；Kraken 完整 OHLCVT 导入器已实现，提供文件后可用 `--kraken-btc/--kraken-eth` 替换。
+- L5 市场观测以 Binance 公共 REST 为主：无需 API Key，BTCUSDT/ETHUSDT 自 2017-08-17 起完整覆盖，`measurement_scope` 标记为单一场内现货口径，成交量与成交笔数不代表全市场。
+- Yahoo 序列保留用于 2014-09 至 2017-08 的历史延伸和交叉核对，不作为 Binance 的替代口径；Kraken 导入器保留但本轮未使用。
+- 单币稳定币供应为 DefiLlama 链上口径（多链合计），是存量而非交易所流入；USDe 自 2025-05 才有可用历史，已在指标层标记 `partial_coverage`。
 - 所有历史观测都写入 `available_time`、`vintage_time`、`ingested_at`、`available_time_precision` 与 `available_time_method`。非 FRED 序列采用保守可得时间（T+1 或 T+2 日终），精度为 `date`。
 - L3 的搜索热度、ETH 网络使用，以及 BTC Dominance、市场广度仍为 `unavailable`，未用不可靠数据填充。
 
 ## 3. 治理与授权登记
 
-已登记 7 个数据源及其授权条款：
+已登记 8 个数据源及其授权条款：
 
-| 数据源 | 内部研究 | 商业使用 | 再发布 | 署名 |
-|---|---|---|---|---|
-| FRED/ALFRED | 允许 | 不允许 | 不允许 | 需要 |
-| Blockchain.com | 允许 | 不允许 | 不允许 | 需要 |
-| DefiLlama | 允许 | 不允许 | 不允许 | 需要 |
-| TFTC | 允许 | 允许（CC BY 4.0） | 允许 | 需要 |
-| Yahoo Finance | 允许 | 不允许 | 不允许 | 需要 |
-| Kraken | 允许 | 不允许 | 不允许 | 需要 |
-| CMCI Derived | 允许 | 不允许 | 不允许 | 不需要 |
+| 数据源 | 内部研究 | 商业使用 | 再发布 | 署名 | 本轮用途 |
+|---|---|---|---|---|---|
+| FRED/ALFRED | 允许 | 不允许 | 不允许 | 需要 | L1 宏观 |
+| Blockchain.com | 允许 | 不允许 | 不允许 | 需要 | L2 链上 |
+| DefiLlama | 允许 | 不允许 | 不允许 | 需要 | L4 稳定币 |
+| TFTC | 允许 | 允许（CC BY 4.0） | 允许 | 需要 | L4 ETF |
+| Yahoo Finance | 允许 | 不允许 | 不允许 | 需要 | L5 历史延伸 |
+| Binance | 允许 | 不允许 | 不允许 | 需要 | L5 主行情 |
+| Kraken | 允许 | 不允许 | 不允许 | 需要 | 已登记，本轮未使用 |
+| CMCI Derived | 允许 | 不允许 | 不允许 | 不需要 | 派生序列 |
 
 指标层记录 `source_grade`、`measurement_scope`、`proxy_flag`、`license_status`、`coverage_status`；治理表与授权表均为 append-only。
 
 ## 4. D6 数据集与审计
 
-- 数据集：`CMCI-CORE-2015`，版本 v2，状态 `sealed`
+- 数据集：`CMCI-CORE-2015`，版本 v3，状态 `sealed`
 - 分区：
   - `training`：2015-01-01 – 2019-09-30
   - `identification`：2020-01-01 – 2022-09-30
   - `validation`：2023-01-01 – 2026-11-28
   - 相邻分区隔离期 90 天
-- 分区哈希：`e9a38037…e3ffa1e`
-- 回放时点：2018-06-01（18,995 行）、2021-06-01（39,960 行）、2024-06-01（61,798 行），均按 `available_time` 还原
-- 质量审计：32 项检查、0 违规；前视审计：509 项检查、0 违规
+- 分区哈希：`ee518450…9bf2`
+- 回放时点：2018-06-01（20,900 行）、2021-06-01（50,537 行）、2024-06-01（81,687 行），均按 `available_time` 还原
+- 质量审计：42 项检查、0 违规（警告来自缺失发布时间与超期旧版本，属预期）
+- 前视审计：512 项检查、0 违规（503 条警告为历史 `superseded` 版本回放哈希漂移，不涉及活跃版本）
 
-注：服务器首次运行生成的 v1 未包含 L1，已标记为 `superseded`；v2 为当前有效版本。
+注：v1 未包含 L1，v2 为 Yahoo 行情版本，均已标记为 `superseded`；v3 为当前有效版本。
 
 ## 5. 已知限制
 
 1. FRED 宏观 vintage 采用月末快照（每指标约 142–143 个版本），月内发布的数据可能最多延迟约 30 天才被记为可得；精度为日期级。
 2. HY_CREDIT_SPREAD 的 ALFRED 历史版本仅从 2023-11 起可得，已按实际覆盖标记为 `partial_coverage`，不能用于 2015–2023 的历史检验。
 3. USD_BROAD_INDEX 修订频繁，15,517 条观测中包含多版本，使用时必须按 `available_time` 取当时版本。
-4. Yahoo 的 ETH 历史仅到 2017-11，且成交量为单一交易场所口径。
+4. Binance 的 BTCUSDT/ETHUSDT 均从 2017-08-17 开始；2015–2017-08 的 L5 仍依赖 Yahoo 延伸序列，不能用 Binance 回填不存在的历史。
 5. ETF AUM 从 2025-05 才有完整数据；ETF 净流入从 2024-01-11 开始，属于结构性新变量，不能向前补零。
 6. Blockchain.com 图表没有官方发布时间，采用保守 T+1 可得时间，精度为日期级。
-7. 稳定币供应是存量，变化不等同于交易所资金流入。
-8. L3 注意力、ETH 使用、Dominance、市场广度尚未接入，不阻塞首批核心数据集。
+7. 稳定币供应是存量，变化不等同于交易所资金流入；单币供应为多链合计，无法拆分到具体链或地址。
+8. USDe 的 DefiLlama 历史仅从 2025-05 起，样本不足以做独立识别。
+9. L3 注意力、ETH 使用、Dominance、市场广度尚未接入，不阻塞首批核心数据集。
 
-## 6. 下一步
+## 6. 稳定币数据源评估（The Block / DefiLlama）
+
+- **DefiLlama（采用）**：`stablecoins.llama.fi` 公共 API 可直接返回总供应与单币历史，无需 Key，字段稳定，已用于 D4。官网 `defillama.com/stablecoins` 的页面与 CSV 下载受 Cloudflare 保护（直接请求返回 403），但 CSV 内容可由 API 结果本地生成，不影响入库。
+- **The Block（不采用）**：`theblock.co/data/stablecoins` 页面可访问（HTTP 200），但数据以脚本内嵌图表形式提供，没有稳定的 CSV/JSON 下载端点，且抓取与再发布条款不明确。作为人工核对来源保留，不进入自动管道。
+- 结论：正式管道以 DefiLlama API 为准；若后续需要 The Block 的图表口径，仅做人工抽样比对。
+
+## 7. 下一步
 
 1. 在 v3 上完成“共同驱动 / 资本竞争”的正式检验；需要补充股票等传统风险资产数据，不能仅凭价格相关性推断资金迁移。
-2. 如有 Kraken 完整历史文件，替换/补强 BTC、ETH 行情。
+2. 补齐 L4 的稳定币链上流向与交易所净流入，替代存量与价格代理。
 3. 将 L3 注意力与市场广度纳入后续批次。
+4. 安排独立人员复核（D6 的独立审计项尚未完成，目前为自动审计）。

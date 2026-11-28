@@ -298,7 +298,11 @@ class CycleTableService:
                 "4 个已闭合减半区间加 1 个进行中区间，属于事件聚类样本，"
                 "不能当作多个独立宏观周期。"
             ),
-            "macro_layer_status": "L1 未接入，宏观字段留空，待 FRED/ALFRED vintage 数据。",
+            "macro_layer_status": (
+                "L1 已接入（FRED/ALFRED vintage），宏观字段按周期起止点取值，精度为日期级。"
+                if any(macro_series.values())
+                else "L1 未接入，宏观字段留空，待 FRED/ALFRED vintage 数据。"
+            ),
             "cycles": [row.to_dict() for row in rows],
         }
 
