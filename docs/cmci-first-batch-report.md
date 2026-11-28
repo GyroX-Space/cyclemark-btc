@@ -72,7 +72,7 @@ python scripts/cmci_relationships.py
 
 - L5 市场观测以 Binance 公共 REST 为主：无需 API Key，BTCUSDT/ETHUSDT 自 2017-08-17 起完整覆盖，`measurement_scope` 标记为单一场内现货口径，成交量与成交笔数不代表全市场。
 - Yahoo 序列保留用于 2014-09 至 2017-08 的历史延伸和交叉核对，不作为 Binance 的替代口径；Kraken 导入器保留但本轮未使用。
-- 单币稳定币供应为 DefiLlama 链上口径（多链合计），是存量而非交易所流入；USDe 自 2025-05 才有可用历史，已在指标层标记 `partial_coverage`。
+- 单币稳定币供应为 DefiLlama 链上口径（多链合计），是存量而非交易所流入；USDe 自 2025-05 才有可用历史，已在指标层标记 `partial_coverage`。D4b 首轮已入库，本轮重跑为幂等追加，新增 0 行。
 - 所有历史观测都写入 `available_time`、`vintage_time`、`ingested_at`、`available_time_precision` 与 `available_time_method`。非 FRED 序列采用保守可得时间（T+1 或 T+2 日终），精度为 `date`。
 - L3 的搜索热度、ETH 网络使用，以及 BTC Dominance、市场广度仍为 `unavailable`，未用不可靠数据填充。
 
