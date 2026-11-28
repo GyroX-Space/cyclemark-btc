@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
 <script>try{var t=localStorage.getItem("cmci.theme");if(!t)t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<meta name="description" content="CMCI — Crypto Market Cycle Intelligence. An independent research system for macro conditions, crypto supply and demand, capital transmission, and market-cycle state.">
+<meta name="description" content="CMCI — Crypto Market Cycle Intelligence. An evidence-based view of the Bitcoin cycle: macro conditions, supply, capital flows and market outcomes.">
 <title>CMCI — Crypto Market Cycle Intelligence</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#182238;--line:#2a3650;--text:#f4f7fb;--muted:#a7b3c8;--accent:#91c5ff;--green:#45d6a0;--amber:#f4b740;--blue:#5ba8ff}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#182238;--line:#2a3650;--text:#f4f7fb;--muted:#a7b3c8;--accent:#91c5ff;--green:#45d6a0;--amber:#f4b740;--blue:#5ba8ff;--red:#ff7b8a;--grid:#7b8798}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3152 0,transparent 48%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.shell{max-width:1120px;margin:auto;padding:28px 22px 56px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:40px;flex-wrap:wrap}
+.shell{max-width:1140px;margin:auto;padding:28px 22px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:38px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:44px;height:44px;border:1px solid #47678d;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#1d3e63,#142138);font-weight:900;color:#9dd3ff;font-size:20px;letter-spacing:.02em}
 .brand h1{font-size:18px;letter-spacing:.1em;margin:0}
@@ -23,60 +23,98 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .control:hover,.pill:hover{border-color:#47678d;color:var(--text);text-decoration:none}
 .pill.link{border-color:#3e6b9a;color:#b9dcff}
 .control:focus-visible,.cta:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.hero{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;align-items:stretch;margin-bottom:10px}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:stretch}
 .eyebrow{color:#90b9e8;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:750}
-.title{font-size:clamp(34px,5.4vw,56px);line-height:1.04;letter-spacing:-.035em;margin:12px 0 14px;font-weight:800}
-.lead{color:var(--muted);font-size:16px;max-width:620px;margin:0 0 22px}
+.title{font-size:clamp(32px,4.8vw,52px);line-height:1.05;letter-spacing:-.035em;margin:12px 0 14px;font-weight:800}
+.lead{color:var(--muted);font-size:16px;max-width:640px;margin:0 0 22px}
 .cta-row{display:flex;gap:10px;flex-wrap:wrap}
 .cta{display:inline-block;border-radius:11px;padding:11px 16px;font-size:13px;font-weight:650;background:linear-gradient(135deg,#2d6da8,#1d4b7a);border:1px solid #4d86bb;color:#fff}
 .cta:hover{text-decoration:none;filter:brightness(1.08)}
 .cta.ghost{background:var(--panel2);border-color:var(--line);color:var(--text)}
-.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(24,34,56,.96),rgba(16,24,41,.96));padding:22px;min-width:0}
-.status{display:flex;flex-direction:column;gap:12px}
-.status-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #2e6b57;background:rgba(69,214,160,.09);color:#a7f0d1;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:650;width:fit-content}
-.status-chip i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
-.status-list{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:7px}
-.status-list li{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12.5px;border-bottom:1px dashed #263048;padding-bottom:7px}
-.status-list li:last-child{border-bottom:0;padding-bottom:0}
-.status-list b{color:var(--text);font-weight:650;white-space:nowrap}
-.note{color:var(--muted);font-size:12px;margin:2px 0 0}
-.section{margin-top:34px}
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(24,34,56,.96),rgba(16,24,41,.96));padding:20px;min-width:0}
+.snapshot{display:flex;flex-direction:column;gap:14px}
+.snap-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11.5px;flex-wrap:wrap}
+.snap-head b{color:var(--text);font-weight:650}
+.snap-price{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.snap-price small{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted);margin-left:8px}
+.snap-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.snap-cell{border:1px solid var(--line);border-radius:12px;padding:10px 11px;background:rgba(6,11,22,.28)}
+.snap-cell span{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.04em;margin-bottom:3px}
+.snap-cell b{font-size:16px;font-weight:700}
+.snap-sub{color:var(--muted);font-size:11.5px;margin:0}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.note{color:var(--muted);font-size:11px;margin:0;line-height:1.55}
+.section{margin-top:36px}
 .section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
-.section-head h2{font-size:19px;margin:0}
-.section-head p{margin:3px 0 0;color:var(--muted);font-size:12.5px;max-width:640px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.layer{padding:17px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
-.layer .code{display:inline-block;font-size:11px;letter-spacing:.12em;color:#9dd3ff;border:1px solid #35577c;border-radius:7px;padding:3px 7px;margin-bottom:9px;font-weight:700}
-.layer h3{font-size:14px;margin:0 0 6px}
-.layer p{margin:0;color:var(--muted);font-size:12.5px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.two-col h2{font-size:17px;margin:0 0 12px}
+.section-head h2{font-size:20px;margin:0}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12.5px;max-width:680px}
+.chart-panel{padding:16px 14px 10px}
+.chart-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;color:var(--muted);font-size:11px;margin-bottom:6px;padding:0 2px}
+.chart-head i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.chart-wrap{position:relative}
+.chart-wrap svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart-axis{fill:var(--muted);font-size:10px}
+.chart-note{color:var(--muted);font-size:10.5px;margin:6px 2px 0;line-height:1.5}
+.chart-tip{position:fixed;z-index:30;pointer-events:none;background:#0d1526;border:1px solid #35577c;border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--text);opacity:0;transition:opacity .12s;max-width:230px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.chart-tip.show{opacity:1}
+.chart-tip .tip-date{font-weight:700;margin-bottom:2px}
+.chart-tip .tip-line{color:var(--muted);white-space:nowrap}
+.two-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.table-wrap{overflow-x:auto;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+th{color:var(--muted);font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:10px;border-bottom:1px dashed #263048;text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.current td{background:rgba(91,168,255,.08)}
+tr.current td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:10.5px;letter-spacing:.03em;color:var(--muted);white-space:nowrap}
+.badge.supported{border-color:#2e6b57;background:rgba(69,214,160,.09);color:#a7f0d1}
+.badge.inconclusive{border-color:#6b5a2e;background:rgba(244,183,64,.08);color:#f4d99a}
+.badge.rejected{border-color:#6b2e38;background:rgba(255,123,138,.08);color:#ffb3bc}
+.rbar{display:inline-block;position:relative;width:64px;height:6px;border-radius:99px;background:#1b2740;vertical-align:middle;margin-left:8px;overflow:hidden}
+.rbar::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#4a5a76}
+.rbar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.rbar i.pos{left:50%;background:var(--green)}
+.rbar i.neg{right:50%;background:var(--red)}
+.method-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.method{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:16px}
+.method .code{display:inline-block;font-size:10.5px;letter-spacing:.12em;color:#9dd3ff;border:1px solid #35577c;border-radius:7px;padding:2px 7px;margin-bottom:9px;font-weight:700}
+.method h3{font-size:13.5px;margin:0 0 6px}
+.method p{margin:0;color:var(--muted);font-size:12px}
+.two-col{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.two-col h2{font-size:16px;margin:0 0 12px}
 .rule-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.rule-list li{position:relative;padding-left:18px;color:var(--muted);font-size:13px}
+.rule-list li{position:relative;padding-left:18px;color:var(--muted);font-size:12.5px}
 .rule-list li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:2px;background:var(--blue)}
 .rule-list b{color:var(--text);font-weight:650}
-.boundary p{color:var(--muted);font-size:13px;margin:0 0 14px}
 .products{display:grid;gap:10px;margin-top:4px}
-.product{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(6,11,22,.3);display:flex;justify-content:space-between;gap:12px;align-items:center}
+.product{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(6,11,22,.3);display:flex;justify-content:space-between;gap:12px;align-items:center}
 .product.primary{border-color:#3e6b9a;background:rgba(45,109,168,.12)}
 .product .p-name{font-weight:700;font-size:13.5px}
 .product .p-desc{color:var(--muted);font-size:11.5px;margin-top:2px}
 .tag{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:4px 8px;color:var(--muted);white-space:nowrap}
 .tag.main{border-color:#4d86bb;color:#b9dcff}
-.notice{border-left:3px solid var(--amber);padding:13px 15px;background:#201d19;border-radius:0 10px 10px 0;color:#e5d8bf;font-size:12.5px;margin-top:30px}
+.notice{border-left:3px solid var(--amber);padding:13px 15px;background:#201d19;border-radius:0 10px 10px 0;color:#e5d8bf;font-size:12.5px;margin-top:34px}
 .footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11.5px}
 .footer nav{display:flex;gap:14px;flex-wrap:wrap}
-html[data-theme=light]{color-scheme:light;--bg:#f4f7fc;--panel:#ffffff;--panel2:#eef2f8;--line:#d6dfeb;--text:#101828;--muted:#5a6879;--accent:#1769c2}
+html[data-theme=light]{color-scheme:light;--bg:#f4f7fc;--panel:#ffffff;--panel2:#eef2f8;--line:#d6dfeb;--text:#101828;--muted:#5a6879;--accent:#1769c2;--grid:#9aa8bb}
 html[data-theme=light] body{background:radial-gradient(ellipse at 50% -20%,#dfeafb 0,transparent 48%),var(--bg)}
 html[data-theme=light] .mark{background:linear-gradient(135deg,#dbe9fb,#edf3fc);border-color:#aac4e2;color:#175ea8}
 html[data-theme=light] .panel{background:linear-gradient(145deg,#ffffff,#f1f5fb)}
-html[data-theme=light] .status-list li{border-color:#e3e9f2}
+html[data-theme=light] .snap-cell{background:#f6f9fd}
 html[data-theme=light] .product{background:#f6f9fd}
 html[data-theme=light] .product.primary{background:#e8f1fc}
 html[data-theme=light] .notice{background:#fff7e6;color:#5b4720}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.hero,.two-col{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.shell{padding:18px 12px 40px}.top{align-items:flex-start}.title{font-size:clamp(30px,9vw,42px)}}
-@media print{body{background:#fff;color:#111}.panel,.layer,.product{background:#fff;border-color:#bbb;color:#111}.lead,.note,.layer p,.rule-list li,.boundary p,.footer{color:#444}.notice{background:#fff8e8;color:#333}.cta-row,.control{display:none}.shell{max-width:none;padding:12px}}
+html[data-theme=light] .chart-tip{background:#fff;border-color:#aac4e2;box-shadow:0 12px 30px rgba(16,24,40,.12)}
+html[data-theme=light] td{border-color:#e3e9f2}
+html[data-theme=light] .rbar{background:#e7edf6}
+html[data-theme=light] .rbar::before{background:#b7c4d6}
+@media(max-width:960px){.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero,.two-col,.two-charts{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{padding:18px 12px 40px}.top{align-items:flex-start}.title{font-size:clamp(30px,9vw,42px)}.method-grid{grid-template-columns:1fr}.snap-price{font-size:34px}}
+@media print{body{background:#fff;color:#111}.panel,.method,.product{background:#fff;border-color:#bbb;color:#111}.lead,.note,.method p,.rule-list li,.chart-note,.footer{color:#444}.notice{background:#fff8e8;color:#333}.cta-row,.control{display:none}.shell{max-width:none;padding:12px}}
 </style>
 </head>
 <body>
@@ -93,69 +131,115 @@ html[data-theme=light] .notice{background:#fff7e6;color:#5b4720}
 <main>
 <section class="hero">
 <div>
-<div class="eyebrow" data-i18n="eyebrow">Independent research program</div>
-<h2 class="title" data-i18n="heroTitle">Crypto Market Cycle Intelligence</h2>
-<p class="lead" data-i18n="heroLead">CMCI studies the global macro environment, Bitcoin's endogenous supply, crypto demand, capital transmission, and market behaviour — to judge where the cycle stands, how strong the evidence is, and what remains unknown.</p>
+<div class="eyebrow" data-i18n="eyebrow">Independent cycle research</div>
+<h2 class="title" data-i18n="heroTitle">Read the Bitcoin cycle with evidence, not narrative.</h2>
+<p class="lead" data-i18n="heroLead">CMCI combines macro conditions, Bitcoin's supply mechanics and capital flows into one auditable view of where the cycle stands — and what the data can, and cannot, support.</p>
 <div class="cta-row">
-<a class="cta" href="#architecture" data-i18n="ctaArch">Explore the L1–L6 framework</a>
+<a class="cta" href="#evidence" data-i18n="ctaEvidence">See the evidence</a>
 <a class="cta ghost" href="cyclemark/" data-secondary-link data-i18n="ctaSecondary">Open CycleMark BTC · BFS</a>
 </div>
 </div>
-<aside class="panel status">
-<div class="status-chip"><i></i><span data-i18n="statusChip">Phase 1 · data infrastructure complete</span></div>
-<ul class="status-list">
-<li><span data-i18n="p1">Indicator dictionary and source registry</span><b data-i18n="done">Done</b></li>
-<li><span data-i18n="p2">Raw and normalized ingestion with append-only revisions</span><b data-i18n="done">Done</b></li>
-<li><span data-i18n="p3">Research datasets and L5 usage partitions</span><b data-i18n="done">Done</b></li>
-<li><span data-i18n="p4">Historical replay by availability time</span><b data-i18n="done">Done</b></li>
-<li><span data-i18n="p5">Quality reports and look-ahead audit</span><b data-i18n="done">Done</b></li>
-</ul>
-<p class="note" data-i18n="statusNote">No public forecast, score, or trading signal is published yet. Phase 1 delivers the auditable data foundation only.</p>
+<aside class="panel snapshot">
+<div class="snap-head"><span data-i18n="snapshotTitle">Current cycle</span><span><span data-i18n="asOf">As of</span> <b id="asOf">—</b></span></div>
+<div class="snap-price"><span id="btcPrice">—</span><small>BTCUSDT</small></div>
+<div class="snap-grid">
+<div class="snap-cell"><span data-i18n="mReturn">Cycle return</span><b id="mReturn">—</b></div>
+<div class="snap-cell"><span data-i18n="mDrawdown">Max drawdown</span><b id="mDrawdown">—</b></div>
+<div class="snap-cell"><span data-i18n="mStable">Stablecoin supply</span><b id="mStable">—</b></div>
+<div class="snap-cell"><span data-i18n="mEtf">ETF net flow</span><b id="mEtf">—</b></div>
+</div>
+<p class="snap-sub" id="stableSub">—</p>
+<p class="note" data-i18n="snapshotNote">Observations only. CMCI does not issue buy or sell signals.</p>
 </aside>
 </section>
 
-<section class="section" id="architecture">
-<div class="section-head">
-<h2 data-i18n="archTitle">Research architecture</h2>
-<p data-i18n="archSub">Six layers separate external conditions, crypto-native drivers, capital transmission, observed outcomes, and model inference. L6 never feeds back into driver identification.</p>
+<section class="section" id="context">
+<div class="section-head"><div><h2 data-i18n="secContextTitle">Bitcoin cycle in context</h2><p data-i18n="secContextSub">Log price since 2014 with halving boundaries. The shaded area is the current cycle.</p></div></div>
+<div class="panel chart-panel">
+<div class="chart-head"><span><i style="background:#f4b740"></i><span data-i18n="legendBtc">BTC/USD close</span></span><span><i style="background:#5ba8ff"></i><span data-i18n="legendHalving">Halving</span></span><span><i style="background:#45d6a0"></i><span data-i18n="legendCurrent">Current cycle</span></span></div>
+<div class="chart-wrap"><svg id="priceChart" role="img" aria-label="Bitcoin cycle price chart"></svg><div class="chart-tip" id="priceTip" aria-hidden="true"></div></div>
+<div class="chart-note" data-i18n="priceNote">Source: Yahoo Finance BTC/USD reference series. Halving dates are fixed protocol events; past returns are not a forecast.</div>
 </div>
-<div class="grid">
-<div class="layer"><span class="code">L1</span><h3 data-i18n="l1Title">Macro and global finance</h3><p data-i18n="l1Desc">Central-bank liquidity, policy and real rates, the dollar, yield curves, credit spreads, volatility, and financial stress.</p></div>
-<div class="layer"><span class="code">L2</span><h3 data-i18n="l2Title">Bitcoin endogenous supply</h3><p data-i18n="l2Desc">Halvings, issuance, miner economics, long- and short-term holder supply, and exchange-available supply.</p></div>
-<div class="layer"><span class="code">L3</span><h3 data-i18n="l3Title">Crypto demand drivers</h3><p data-i18n="l3Desc">Retail and institutional demand, ETF appetite, allocation willingness, stablecoin usage, and participant structure.</p></div>
-<div class="layer"><span class="code">L4</span><h3 data-i18n="l4Title">Capital transmission</h3><p data-i18n="l4Desc">How intention becomes flow: ETF and ETP net flows, stablecoin issuance, exchange flows, and cross-market channels.</p></div>
-<div class="layer"><span class="code">L5</span><h3 data-i18n="l5Title">Market observation</h3><p data-i18n="l5Desc">Prices, volume, volatility, drawdowns, breadth, dominance, rotation, funding, open interest, and liquidations.</p></div>
-<div class="layer"><span class="code">L6</span><h3 data-i18n="l6Title">Cycle state output</h3><p data-i18n="l6Desc">Reserved for model inference: phase, maturity, transition risk, evidence strength, and data-quality status. Not built in Phase 1.</p></div>
+</section>
+
+<section class="section" id="capital">
+<div class="section-head"><div><h2 data-i18n="secCapitalTitle">Liquidity and capital flows</h2><p data-i18n="secCapitalSub">Stablecoin supply and US spot ETF flows, each plotted against BTC price.</p></div></div>
+<div class="two-charts">
+<div class="panel chart-panel">
+<div class="chart-head"><span><i style="background:#45d6a0"></i><span data-i18n="legendStable">Stablecoin supply</span></span><span><i style="background:#f4b740"></i><span data-i18n="legendBtcPrice">BTCUSDT</span></span></div>
+<div class="chart-wrap"><svg id="stableChart" role="img" aria-label="Stablecoin supply versus Bitcoin price"></svg><div class="chart-tip" id="stableTip" aria-hidden="true"></div></div>
+<div class="chart-note" data-i18n="stableNote">Left: total stablecoin supply (USD). Right: BTCUSDT close, log scale. Supply is a stock, not an exchange inflow.</div>
+</div>
+<div class="panel chart-panel">
+<div class="chart-head"><span><i style="background:#5ba8ff"></i><span data-i18n="legendEtf">Cumulative ETF net flow</span></span><span><i style="background:#f4b740"></i><span data-i18n="legendBtcPrice">BTCUSDT</span></span></div>
+<div class="chart-wrap"><svg id="etfChart" role="img" aria-label="Spot ETF cumulative net flow versus Bitcoin price"></svg><div class="chart-tip" id="etfTip" aria-hidden="true"></div></div>
+<div class="chart-note" data-i18n="etfNote">US spot Bitcoin ETF net flows since January 2024, cumulative. Right: BTCUSDT close, log scale.</div>
+</div>
+</div>
+</section>
+
+<section class="section" id="history">
+<div class="section-head"><div><h2 data-i18n="secHistoryTitle">Cycle history</h2><p data-i18n="secHistorySub">Returns, drawdowns and supply changes across completed halving cycles.</p></div></div>
+<div class="panel">
+<div class="table-wrap"><table id="cycleTable">
+<thead><tr><th data-i18n="thCycle">Cycle</th><th data-i18n="thPeriod">Period</th><th data-i18n="thReturn">Return</th><th data-i18n="thDrawdown">Max drawdown</th><th data-i18n="thIssuance">Issuance change</th><th data-i18n="thEtf">ETF net flow</th></tr></thead>
+<tbody></tbody>
+</table></div>
+<p class="chart-note" data-i18n="historyNote">Four completed cycles plus one in progress. This is a small, event-clustered sample — not four independent macro experiments.</p>
+</div>
+</section>
+
+<section class="section" id="evidence">
+<div class="section-head"><div><h2 data-i18n="secEvidenceTitle">What the evidence says</h2><p data-i18n="secEvidenceSub">Lead-lag tests between macro conditions, supply, capital flows and BTC weekly returns, selected before 2023 and checked after.</p></div></div>
+<div class="panel">
+<div class="table-wrap"><table id="evidenceTable">
+<thead><tr><th data-i18n="thDriver">Driver</th><th data-i18n="thChannel">Channel</th><th data-i18n="thLag">Best lag</th><th data-i18n="thR">Spearman r</th><th data-i18n="thCi">95% interval</th><th data-i18n="thQ">q value</th><th data-i18n="thConclusion">Conclusion</th></tr></thead>
+<tbody></tbody>
+</table></div>
+<p class="chart-note" data-i18n="evidenceNote">Positive r means the driver leads BTC returns. Conclusions are graded as supported, inconclusive or rejected after multiple-testing correction. Correlation is not causation.</p>
+</div>
+</section>
+
+<section class="section">
+<div class="section-head"><div><h2 data-i18n="secMethodTitle">How CMCI works</h2><p data-i18n="secMethodSub">Four observation layers, one rule: use only what was knowable at the time.</p></div></div>
+<div class="method-grid">
+<div class="method"><span class="code">L1</span><h3 data-i18n="m1Title">Macro and liquidity</h3><p data-i18n="m1Desc">Policy rates, real yields, the dollar, credit spreads and volatility.</p></div>
+<div class="method"><span class="code">L2</span><h3 data-i18n="m2Title">Bitcoin supply</h3><p data-i18n="m2Desc">Halving schedule, issuance, hash rate, difficulty and miner revenue.</p></div>
+<div class="method"><span class="code">L3–L4</span><h3 data-i18n="m3Title">Demand and capital flows</h3><p data-i18n="m3Desc">Stablecoin supply and US spot ETF net flows — how capital actually moves.</p></div>
+<div class="method"><span class="code">L5</span><h3 data-i18n="m4Title">Market outcomes</h3><p data-i18n="m4Desc">Price, returns, realized volatility and drawdowns, observed rather than predicted.</p></div>
 </div>
 </section>
 
 <section class="section two-col">
 <div class="panel">
-<h2 data-i18n="govTitle">Governance rules</h2>
+<h2 data-i18n="govTitle">How we keep it honest</h2>
 <ul class="rule-list">
-<li><b data-i18n="g1t">No look-ahead.</b> <span data-i18n="g1d">A historical decision may only use data whose availability time was already known.</span></li>
-<li><b data-i18n="g2t">Append-only history.</b> <span data-i18n="g2d">Raw data is never overwritten; corrections become new vintages.</span></li>
-<li><b data-i18n="g3t">Purpose isolation.</b> <span data-i18n="g3d">L5 training, identification, and validation partitions are registered up front, with embargo checks.</span></li>
-<li><b data-i18n="g4t">L6 isolation.</b> <span data-i18n="g4d">Cycle-state labels never feed back into the drivers used to explain them.</span></li>
-<li><b data-i18n="g5t">Evidence over narrative.</b> <span data-i18n="g5d">Findings may be supported, unsupported, or inconclusive; independent sample size is stated.</span></li>
+<li><b data-i18n="g1t">No look-ahead.</b> <span data-i18n="g1d">A historical reading uses only data whose availability time had already passed.</span></li>
+<li><b data-i18n="g2t">Append-only history.</b> <span data-i18n="g2d">Revisions are preserved as new vintages instead of overwriting the past.</span></li>
+<li><b data-i18n="g3t">Pre-registered partitions.</b> <span data-i18n="g3d">Training, identification and validation windows are fixed with a 90-day embargo.</span></li>
+<li><b data-i18n="g4t">Graded evidence.</b> <span data-i18n="g4d">A relationship can be supported, rejected or inconclusive. CMCI never turns a label into a buy or sell instruction.</span></li>
 </ul>
 </div>
-<div class="panel boundary">
-<h2 data-i18n="boundaryTitle">What CMCI is not</h2>
-<p data-i18n="boundaryText">CMCI is an environment and risk-awareness system, not a trading strategy. It does not issue buy, sell, entry, or exit instructions, and no single CMCI label should be used as the sole reason for a trade.</p>
-<h2 data-i18n="productsTitle">Products</h2>
+<div class="panel">
+<h2 data-i18n="limitTitle">Known limits</h2>
+<ul class="rule-list">
+<li data-i18n="lim1">Only four completed halving cycles; the effective independent sample is small.</li>
+<li data-i18n="lim2">Price history starts in 2014, stablecoin supply in 2017 and spot ETFs in 2024.</li>
+<li data-i18n="lim3">Correlation is not causation; common drivers and capital competition are not fully separated yet.</li>
+</ul>
+<h2 style="margin-top:16px" data-i18n="productsTitle">Products</h2>
 <div class="products">
-<div class="product primary"><div><div class="p-name">CMCI</div><div class="p-desc" data-i18n="cmciDesc">Primary research program: macro-to-cycle intelligence and auditable data infrastructure.</div></div><span class="tag main" data-i18n="tagMain">Primary</span></div>
-<div class="product"><div><div class="p-name"><a href="cyclemark/" data-secondary-link>CycleMark BTC · BFS</a></div><div class="p-desc" data-i18n="cycleDesc">Secondary product: the existing daily BTC cycle dashboard. It keeps updating and remains publicly accessible.</div></div><span class="tag" data-i18n="tagSecondary">Secondary</span></div>
+<div class="product primary"><div><div class="p-name">CMCI</div><div class="p-desc" data-i18n="cmciDesc">Primary product: macro-to-cycle intelligence with auditable data.</div></div><span class="tag main" data-i18n="tagMain">Primary</span></div>
+<div class="product"><div><div class="p-name"><a href="cyclemark/" data-secondary-link>CycleMark BTC · BFS</a></div><div class="p-desc" data-i18n="cycleDesc">Secondary product: the daily BTC cycle dashboard, still updated and public.</div></div><span class="tag" data-i18n="tagSecondary">Secondary</span></div>
 </div>
 </div>
 </section>
 
-<div class="notice" data-i18n="notice">CMCI is a research program. Phase 1 has completed the data dictionary, ingestion, partition, replay, and audit infrastructure; it does not yet publish a validated cycle stage or market-state score. Nothing on this site is investment advice.</div>
+<div class="notice" data-i18n="notice">CMCI is a research product. It reports observable cycle conditions and the strength of the evidence behind them; it does not provide investment advice or trading signals.</div>
 </main>
 
 <footer class="footer">
-<span>CMCI · Crypto Market Cycle Intelligence · A Predi Group research program</span>
+<span>CMCI · Crypto Market Cycle Intelligence · A Predi Group research product</span>
 <nav>
 <a href="https://github.com/GyroX-Space/cyclemark-btc" data-i18n="repo">Source repository</a>
 <a href="https://github.com/GyroX-Space/cyclemark-btc/blob/main/docs/cmci-project-charter-v0.1.md" data-i18n="charter">Project charter</a>
@@ -167,75 +251,429 @@ html[data-theme=light] .notice{background:#fff7e6;color:#5b4720}
 
 <script>
 (function(){
-  var STORE_LANG="cmci.lang", STORE_THEME="cmci.theme";
-  var ZH={
-    brandSub:"加密市场周期智能研究",
-    eyebrow:"独立研究项目",
-    heroTitle:"加密市场周期智能",
-    heroLead:"CMCI 系统研究全球宏观环境、比特币内生供给、Crypto 需求、资本传导与市场行为，用于判断周期所处位置、证据强度，以及仍然未知的部分。",
-    ctaArch:"查看 L1–L6 研究框架",
-    ctaSecondary:"打开 CycleMark BTC · BFS",
-    statusChip:"第一阶段 · 数据基础设施完成",
-    p1:"指标字典与数据源登记",p2:"原始与标准化接入，修订追加",p3:"研究数据集与 L5 用途分区",p4:"按可得时间的历史回放",p5:"质量报告与前视偏差审计",done:"已完成",
-    statusNote:"目前不发布任何公开预测、评分或交易信号。第一阶段仅交付可审计的数据基础。",
-    archTitle:"研究架构",
-    archSub:"六层模型区分外部环境、Crypto 内生驱动、资本传导、市场结果与模型推断；L6 不反向参与驱动力识别。",
-    l1Title:"宏观与全球金融",l1Desc:"央行流动性、政策与实际利率、美元、收益率曲线、信用利差、波动率与金融压力。",
-    l2Title:"比特币内生供给",l2Desc:"减半、发行、矿工经济、长短期持有者供给，以及交易所可用供给。",
-    l3Title:"Crypto 需求驱动",l3Desc:"个人与机构需求、ETF 配置意愿、稳定币使用，以及参与者结构。",
-    l4Title:"资本传导机制",l4Desc:"需求如何变成资金流：ETF/ETP 净流入、稳定币发行、交易所资金与跨市场渠道。",
-    l5Title:"市场表现观测",l5Desc:"价格、成交量、波动率、回撤、市场广度、BTC Dominance、轮动、资金费率、未平仓合约与清算。",
-    l6Title:"周期状态输出",l6Desc:"为模型推断预留：阶段、成熟度、转换风险、证据强度与数据质量状态。第一阶段不开发。",
-    govTitle:"治理规则",
-    g1t:"禁止前视。",g1d:"历史判断只能使用当时已经可获得的数据版本。",
-    g2t:"历史不可改写。",g2d:"原始数据不做原地覆盖，修订以新版本追加。",
-    g3t:"用途隔离。",g3d:"L5 训练、识别、验证分区在事前登记，并执行隔离期校验。",
-    g4t:"L6 隔离。",g4d:"周期状态标签不得反向用于证明产生它的驱动力。",
-    g5t:"证据优先。",g5d:"结论可以成立、不成立或证据不足；必须报告有效独立样本量。",
-    boundaryTitle:"CMCI 不做什么",
-    boundaryText:"CMCI 是环境与风险认知系统，不是交易策略。它不发出买入、卖出、开仓或平仓指令，也不应把单一状态标签当作唯一交易依据。",
-    productsTitle:"产品",
-    cmciDesc:"主线研究项目：从宏观到周期的认知，以及可审计的数据基础设施。",
-    cycleDesc:"二级产品：既有的每日 BTC 周期看板，继续更新并保持公开访问。",
-    tagMain:"主线",tagSecondary:"二级",
-    notice:"CMCI 是研究项目。第一阶段完成了数据字典、接入、分区、回放与审计基础设施，尚未发布经验证的周期阶段或市场状态评分。本站内容不构成投资建议。",
-    repo:"源代码仓库",charter:"项目总纲",requirements:"数据需求",design:"技术设计"
-  };
-  var EN={};
-  var nodes=document.querySelectorAll("[data-i18n]");
-  for(var i=0;i<nodes.length;i++){EN[nodes[i].getAttribute("data-i18n")]=nodes[i].textContent}
-  function current(){
-    try{var saved=localStorage.getItem(STORE_LANG);if(saved)return saved==="zh"?"zh":"en"}catch(e){}
-    return (navigator.language||"en").toLowerCase().indexOf("zh")===0?"zh":"en";
+var STORE_LANG="cmci.lang",STORE_THEME="cmci.theme";
+var DATA=null,DATA_ERROR=null;
+var I18N={
+ en:{
+  brandSub:"Crypto Market Cycle Intelligence",eyebrow:"Independent cycle research",
+  heroTitle:"Read the Bitcoin cycle with evidence, not narrative.",
+  heroLead:"CMCI combines macro conditions, Bitcoin's supply mechanics and capital flows into one auditable view of where the cycle stands — and what the data can, and cannot, support.",
+  ctaEvidence:"See the evidence",ctaSecondary:"Open CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
+  snapshotTitle:"Current cycle",asOf:"As of",mReturn:"Cycle return",mDrawdown:"Max drawdown",mStable:"Stablecoin supply",mEtf:"ETF net flow",
+  snapshotNote:"Observations only. CMCI does not issue buy or sell signals.",
+  stableSince:"Stablecoin supply {change} since the {year} halving.",
+  secContextTitle:"Bitcoin cycle in context",secContextSub:"Log price since 2014 with halving boundaries. The shaded area is the current cycle.",
+  legendBtc:"BTC/USD close",legendHalving:"Halving",legendCurrent:"Current cycle",
+  priceNote:"Source: Yahoo Finance BTC/USD reference series. Halving dates are fixed protocol events; past returns are not a forecast.",
+  secCapitalTitle:"Liquidity and capital flows",secCapitalSub:"Stablecoin supply and US spot ETF flows, each plotted against BTC price.",
+  legendStable:"Stablecoin supply",legendBtcPrice:"BTCUSDT",legendEtf:"Cumulative ETF net flow",
+  stableNote:"Left: total stablecoin supply (USD). Right: BTCUSDT close, log scale. Supply is a stock, not an exchange inflow.",
+  etfNote:"US spot Bitcoin ETF net flows since January 2024, cumulative. Right: BTCUSDT close, log scale.",
+  secHistoryTitle:"Cycle history",secHistorySub:"Returns, drawdowns and supply changes across completed halving cycles.",
+  thCycle:"Cycle",thPeriod:"Period",thReturn:"Return",thDrawdown:"Max drawdown",thIssuance:"Issuance change",thEtf:"ETF net flow",
+  historyNote:"Four completed cycles plus one in progress. This is a small, event-clustered sample — not four independent macro experiments.",
+  secEvidenceTitle:"What the evidence says",secEvidenceSub:"Lead-lag tests between macro conditions, supply, capital flows and BTC weekly returns, selected before 2023 and checked after.",
+  thDriver:"Driver",thChannel:"Channel",thLag:"Best lag",thR:"Spearman r",thCi:"95% interval",thQ:"q value",thConclusion:"Conclusion",
+  evidenceNote:"Positive r means the driver leads BTC returns. Conclusions are graded as supported, inconclusive or rejected after multiple-testing correction. Correlation is not causation.",
+  secMethodTitle:"How CMCI works",secMethodSub:"Four observation layers, one rule: use only what was knowable at the time.",
+  m1Title:"Macro and liquidity",m1Desc:"Policy rates, real yields, the dollar, credit spreads and volatility.",
+  m2Title:"Bitcoin supply",m2Desc:"Halving schedule, issuance, hash rate, difficulty and miner revenue.",
+  m3Title:"Demand and capital flows",m3Desc:"Stablecoin supply and US spot ETF net flows — how capital actually moves.",
+  m4Title:"Market outcomes",m4Desc:"Price, returns, realized volatility and drawdowns, observed rather than predicted.",
+  govTitle:"How we keep it honest",g1t:"No look-ahead.",g1d:"A historical reading uses only data whose availability time had already passed.",
+  g2t:"Append-only history.",g2d:"Revisions are preserved as new vintages instead of overwriting the past.",
+  g3t:"Pre-registered partitions.",g3d:"Training, identification and validation windows are fixed with a 90-day embargo.",
+  g4t:"Graded evidence.",g4d:"A relationship can be supported, rejected or inconclusive. CMCI never turns a label into a buy or sell instruction.",
+  limitTitle:"Known limits",lim1:"Only four completed halving cycles; the effective independent sample is small.",
+  lim2:"Price history starts in 2014, stablecoin supply in 2017 and spot ETFs in 2024.",
+  lim3:"Correlation is not causation; common drivers and capital competition are not fully separated yet.",
+  productsTitle:"Products",cmciDesc:"Primary product: macro-to-cycle intelligence with auditable data.",
+  cycleDesc:"Secondary product: the daily BTC cycle dashboard, still updated and public.",tagMain:"Primary",tagSecondary:"Secondary",
+  notice:"CMCI is a research product. It reports observable cycle conditions and the strength of the evidence behind them; it does not provide investment advice or trading signals.",
+  repo:"Source repository",charter:"Project charter",requirements:"Data requirements",design:"Technical design",
+  currentCycle:"Current cycle",halving:"halving",lagWeeks:"{n}w",noData:"Data unavailable",loading:"Loading…",
+  c_supported:"Supported",c_inconclusive:"Inconclusive",c_rejected:"Rejected",
+  ch_macro:"L1 · Macro",ch_supply:"L2 · Supply",ch_capital:"L4 · Capital",
+  d_BTC_ISSUANCE:"BTC issuance",d_BTC_HASHRATE:"Hash rate",d_BTC_MINER_REVENUE:"Miner revenue",
+  d_STABLECOIN_TOTAL_SUPPLY:"Stablecoin supply",d_BTC_SPOT_ETF_NET_FLOW:"Spot ETF net flow",d_BTC_SPOT_ETF_AUM:"Spot ETF AUM",
+  d_US_10Y_REAL_YIELD:"10Y real yield",d_USD_BROAD_INDEX:"Broad dollar index",d_FED_BALANCE_SHEET:"Fed balance sheet",
+  d_VIX:"VIX",d_HY_CREDIT_SPREAD:"HY credit spread",
+  w_return:"Cycle return",w_drawdown:"Max drawdown",w_etf:"ETF net flow"
+ },
+ zh:{
+  brandSub:"加密市场周期智能",eyebrow:"独立周期研究",
+  heroTitle:"用证据读懂比特币周期，而不是靠叙事。",
+  heroLead:"CMCI 将宏观环境、比特币供给机制与资本流合并为一套可审计的周期视图，说明周期走到哪里，以及数据能支持什么、不能支持什么。",
+  ctaEvidence:"查看证据",ctaSecondary:"打开 CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
+  snapshotTitle:"当前周期",asOf:"截至",mReturn:"周期收益",mDrawdown:"最大回撤",mStable:"稳定币供应",mEtf:"ETF 净流入",
+  snapshotNote:"仅为观测，不构成买入或卖出信号。",
+  stableSince:"稳定币供应自 {year} 年减半以来 {change}。",
+  secContextTitle:"比特币周期全景",secContextSub:"2014 年以来的对数价格与减半边界，阴影为当前周期。",
+  legendBtc:"BTC/USD 收盘",legendHalving:"减半",legendCurrent:"当前周期",
+  priceNote:"来源：Yahoo Finance BTC/USD 参考序列。减半是确定的协议事件；历史收益不代表未来。",
+  secCapitalTitle:"流动性与资本流",secCapitalSub:"稳定币供应与美国现货 ETF 资金流，均叠加比特币价格。",
+  legendStable:"稳定币供应",legendBtcPrice:"BTCUSDT",legendEtf:"ETF 累计净流入",
+  stableNote:"左轴：稳定币总供应（美元）。右轴：BTCUSDT 收盘，对数刻度。供应是存量，不等于交易所流入。",
+  etfNote:"2024 年 1 月以来美国现货比特币 ETF 累计净流入。右轴：BTCUSDT 收盘，对数刻度。",
+  secHistoryTitle:"周期历史",secHistorySub:"已完成减半周期的收益、回撤与供给变化。",
+  thCycle:"周期",thPeriod:"区间",thReturn:"区间收益",thDrawdown:"最大回撤",thIssuance:"发行变化",thEtf:"ETF 净流入",
+  historyNote:"四个已完成周期加一个进行中周期，属于事件聚类的小样本，不能当作四次独立的宏观实验。",
+  secEvidenceTitle:"证据结论",secEvidenceSub:"宏观、供给、资本流对比特币周收益的领先滞后检验；2023 年前选择滞后阶数，之后只做方向验证。",
+  thDriver:"驱动",thChannel:"渠道",thLag:"最佳滞后",thR:"Spearman r",thCi:"95% 区间",thQ:"q 值",thConclusion:"结论",
+  evidenceNote:"r 为正表示该驱动领先于 BTC 收益。结论经多重检验校正后分为成立、证据不足、不成立。相关不等于因果。",
+  secMethodTitle:"CMCI 如何工作",secMethodSub:"四个观测层，一条原则：只使用当时已经可知的数据。",
+  m1Title:"宏观与流动性",m1Desc:"政策利率、实际利率、美元、信用利差与波动率。",
+  m2Title:"比特币供给",m2Desc:"减半节奏、发行量、算力、难度与矿工收入。",
+  m3Title:"需求与资本流",m3Desc:"稳定币供应与美国现货 ETF 净流入，观察资本实际如何移动。",
+  m4Title:"市场结果",m4Desc:"价格、收益、实现波动率与回撤，只做观测，不做预测。",
+  govTitle:"如何保证可信",g1t:"禁止前视。",g1d:"历史读数只使用当时已经可得的数据。",
+  g2t:"历史只追加。",g2d:"修订以新版本保留，不覆盖过去。",
+  g3t:"用途分区预登记。",g3d:"训练、识别、验证窗口事前固定，并保留 90 天隔离期。",
+  g4t:"证据分级。",g4d:"关系可以是成立、不成立或证据不足；CMCI 不会把标签变成买卖指令。",
+  limitTitle:"已知限制",lim1:"只有四个已完成减半周期，有效独立样本很小。",
+  lim2:"价格始于 2014 年，稳定币供应始于 2017 年，现货 ETF 始于 2024 年。",
+  lim3:"相关不等于因果；共同驱动与资本竞争尚未完全分离。",
+  productsTitle:"产品",cmciDesc:"主线产品：从宏观到周期的智能，以及可审计的数据基础。",
+  cycleDesc:"二级产品：每日 BTC 周期看板，继续更新并保持公开。",tagMain:"主线",tagSecondary:"二级",
+  notice:"CMCI 是研究产品，只报告可观测的周期条件与证据强度，不构成投资建议或交易信号。",
+  repo:"源代码仓库",charter:"项目总纲",requirements:"数据需求",design:"技术设计",
+  currentCycle:"当前周期",halving:"减半",lagWeeks:"{n} 周",noData:"数据暂不可用",loading:"加载中…",
+  c_supported:"成立",c_inconclusive:"证据不足",c_rejected:"不成立",
+  ch_macro:"L1 · 宏观",ch_supply:"L2 · 供给",ch_capital:"L4 · 资本",
+  d_BTC_ISSUANCE:"BTC 发行量",d_BTC_HASHRATE:"全网算力",d_BTC_MINER_REVENUE:"矿工收入",
+  d_STABLECOIN_TOTAL_SUPPLY:"稳定币供应",d_BTC_SPOT_ETF_NET_FLOW:"现货 ETF 净流入",d_BTC_SPOT_ETF_AUM:"现货 ETF 规模",
+  d_US_10Y_REAL_YIELD:"10Y 实际利率",d_USD_BROAD_INDEX:"美元广义指数",d_FED_BALANCE_SHEET:"美联储总资产",
+  d_VIX:"VIX",d_HY_CREDIT_SPREAD:"HY 信用利差",
+  w_return:"周期收益",w_drawdown:"最大回撤",w_etf:"ETF 净流入"
+ }
+};
+var lang="en";
+function t(key,vars){
+ var dict=I18N[lang]||I18N.en,text=dict[key]!=null?dict[key]:(I18N.en[key]!=null?I18N.en[key]:key);
+ if(vars)for(var k in vars)text=text.replace("{"+k+"}",vars[k]);
+ return text;
+}
+function currentLang(){
+ try{var s=localStorage.getItem(STORE_LANG);if(s)return s==="zh"?"zh":"en"}catch(e){}
+ return (navigator.language||"en").toLowerCase().indexOf("zh")===0?"zh":"en";
+}
+function applyStatic(){
+ var nodes=document.querySelectorAll("[data-i18n]");
+ for(var i=0;i<nodes.length;i++)nodes[i].textContent=t(nodes[i].getAttribute("data-i18n"));
+ document.documentElement.lang=lang==="zh"?"zh-Hans":"en";
+ document.getElementById("langToggle").textContent=lang==="zh"?"EN":"中文";
+}
+function setLang(next,save){
+ lang=next==="zh"?"zh":"en";applyStatic();
+ if(save){try{localStorage.setItem(STORE_LANG,lang)}catch(e){}}
+ if(DATA)renderAll();
+ else if(DATA_ERROR)showDataError();
+}
+/* ---------- formatting ---------- */
+function fmtUsd(v,digits){
+ if(v==null||!isFinite(v))return "—";
+ var abs=Math.abs(v);
+ if(abs>=1e9)return "$"+(v/1e9).toFixed(digits==null?1:digits)+"B";
+ if(abs>=1e6)return "$"+(v/1e6).toFixed(digits==null?1:digits)+"M";
+ if(abs>=1e3)return "$"+Math.round(v).toLocaleString("en-US");
+ return "$"+v.toFixed(2);
+}
+function fmtCompactPrice(v){
+ if(!isFinite(v)||v<=0)return "—";
+ if(v>=1000000)return "$"+(v/1000000).toFixed(1)+"M";
+ if(v>=1000)return "$"+Math.round(v/1000)+"k";
+ if(v>=1)return "$"+v.toFixed(0);
+ return "$"+v.toFixed(3);
+}
+function fmtPct(v,digits){
+ if(v==null||!isFinite(v))return "—";
+ var d=digits==null?1:digits;
+ return (v>0?"+":"")+v.toFixed(d)+"%";
+}
+function fmtNum(v,digits){
+ if(v==null||!isFinite(v))return "—";
+ return v.toFixed(digits==null?3:digits);
+}
+function fmtDate(day){return day?day.slice(0,10):"—"}
+function signClass(v){return v==null?"":(v>=0?"pos":"neg")}
+/* ---------- data ---------- */
+var DAY=86400000;
+function parseDay(s){return Date.parse(s+"T00:00:00Z")}
+function cacheToken(){var d=new Date();return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,"0")+String(d.getUTCDate()).padStart(2,"0")}
+function fetchJson(url){
+ return fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+}
+function loadData(){
+ var local="data/cmci.json?v="+cacheToken();
+ var mirror="https://raw.githubusercontent.com/GyroX-Space/cyclemark-btc/main/web/data/cmci.json?v="+cacheToken();
+ return fetchJson(local).catch(function(){return fetchJson(mirror)});
+}
+function showDataError(){
+ text("asOf",t("noData"));["btcPrice","mReturn","mDrawdown","mStable","mEtf","stableSub"].forEach(function(id){text(id,"—")});
+ emptyChart("priceChart",t("noData"));emptyChart("stableChart",t("noData"));emptyChart("etfChart",t("noData"));
+}
+function text(id,value){var el=document.getElementById(id);if(el)el.textContent=value}
+/* ---------- charts ---------- */
+var NS="http://www.w3.org/2000/svg",GEOM={};
+function svgEl(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+function emptyChart(id,msg){
+ var svg=document.getElementById(id);if(!svg)return;
+ var wrap=svg.parentNode,width=Math.max(240,Math.floor(wrap.clientWidth||600)),height=width<520?190:250;
+ svg.innerHTML="";svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("width",width);svg.setAttribute("height",height);
+ var node=svgEl("text",{x:width/2,y:height/2,"text-anchor":"middle",class:"chart-axis"});node.textContent=msg;svg.appendChild(node);
+}
+function sampleRows(rows,max){
+ if(rows.length<=max)return rows;
+ var step=Math.ceil(rows.length/max),out=[];
+ for(var i=0;i<rows.length;i+=step)out.push(rows[i]);
+ if(out[out.length-1]!==rows[rows.length-1])out.push(rows[rows.length-1]);
+ return out;
+}
+function chartSize(svg,base,small){
+ var wrap=svg.parentNode,width=Math.max(260,Math.floor(wrap.clientWidth||600));
+ return {width:width,height:width<520?small:base};
+}
+function axisX(svg,pad,W,height,t0,t1,ticks){
+ for(var k=0;k<ticks;k++){
+  var ms=t0+(t1-t0)*(k/(ticks-1)),d=new Date(ms);
+  var lbl=(t1-t0)>300*DAY?String(d.getUTCFullYear()):d.toLocaleDateString(lang==="zh"?"zh-CN":"en-US",{month:"short",year:"2-digit",timeZone:"UTC"});
+  var x=pad.l+((ms-t0)/(t1-t0||1))*W;
+  var tx=svgEl("text",{x:x,y:height-6,"text-anchor":k===0?"start":(k===ticks-1?"end":"middle"),class:"chart-axis"});
+  tx.textContent=lbl;svg.appendChild(tx);
+ }
+}
+function attachHover(svg,id,geom,tipRows){
+ var tip=document.getElementById(id);
+ function hide(){if(tip){tip.classList.remove("show");tip.setAttribute("aria-hidden","true")}if(geom.cross)geom.cross.setAttribute("opacity",0);if(geom.dot)geom.dot.setAttribute("opacity",0)}
+ function move(ev){
+  var box=svg.getBoundingClientRect(),scale=geom.width/box.width,mx=(ev.clientX-box.left)*scale;
+  if(mx<geom.pad.l||mx>geom.pad.l+geom.W){hide();return}
+  var best=0,bd=Infinity;
+  for(var i=0;i<geom.rows.length;i++){
+   var dd=Math.abs(geom.xAt(parseDay(geom.rows[i][0]))-mx);
+   if(dd<bd){bd=dd;best=i}
   }
-  function apply(lang){
-    var dict=lang==="zh"?ZH:EN;
-    for(var i=0;i<nodes.length;i++){var key=nodes[i].getAttribute("data-i18n");if(dict[key]!=null)nodes[i].textContent=dict[key]}
-    document.documentElement.setAttribute("lang",lang==="zh"?"zh-Hans":"en");
-    document.getElementById("langToggle").textContent=lang==="zh"?"EN":"中文";
-    try{localStorage.setItem(STORE_LANG,lang)}catch(e){}
+  var row=geom.rows[best],px=geom.xAt(parseDay(row[0]));
+  if(geom.cross){geom.cross.setAttribute("x1",px);geom.cross.setAttribute("x2",px);geom.cross.setAttribute("opacity",1)}
+  if(geom.dot){geom.dot.setAttribute("cx",px);geom.dot.setAttribute("cy",geom.yDot(row));geom.dot.setAttribute("opacity",1)}
+  if(tip){
+   tip.innerHTML="";
+   var head=document.createElement("div");head.className="tip-date";head.textContent=fmtDate(row[0]);tip.appendChild(head);
+   var lines=tipRows(row);
+   lines.forEach(function(line){var d=document.createElement("div");d.className="tip-line";d.textContent=line;tip.appendChild(d)});
+   tip.classList.add("show");tip.setAttribute("aria-hidden","false");
+   var tw=tip.offsetWidth||180,th=tip.offsetHeight||60;
+   var left=ev.clientX+14,top=ev.clientY-th-12;
+   if(left+tw>window.innerWidth-8)left=ev.clientX-tw-14;
+   if(top<8)top=ev.clientY+16;
+   tip.style.left=left+"px";tip.style.top=top+"px";
   }
-  var lang=current();
-  apply(lang);
-  document.getElementById("langToggle").addEventListener("click",function(){lang=lang==="zh"?"en":"zh";apply(lang)});
-
-  var theme=document.documentElement.getAttribute("data-theme")||"dark";
-  var themeButton=document.getElementById("themeToggle");
-  function syncTheme(){themeButton.textContent=theme==="light"?"☾":"☀"}
-  syncTheme();
-  themeButton.addEventListener("click",function(){
-    theme=theme==="light"?"dark":"light";
-    document.documentElement.setAttribute("data-theme",theme);
-    try{localStorage.setItem(STORE_THEME,theme)}catch(e){}
-    syncTheme();
+ }
+ var hit=svgEl("rect",{x:geom.pad.l,y:geom.pad.t,width:geom.W,height:geom.H,fill:"transparent"});
+ svg.appendChild(hit);
+ hit.addEventListener("mousemove",move);
+ if(window.PointerEvent){hit.addEventListener("pointermove",move);hit.addEventListener("pointerdown",move)}
+ svg.addEventListener("mouseleave",hide);
+}
+function renderPriceChart(){
+ var svg=document.getElementById("priceChart");if(!svg||!DATA||!DATA.price)return;
+ var all=DATA.price.rows.filter(function(r){return r[1]>0});
+ if(all.length<2){emptyChart("priceChart",t("noData"));return}
+ var rows=sampleRows(all,900),size=chartSize(svg,310,210),width=size.width,height=size.height;
+ svg.innerHTML="";svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("width",width);svg.setAttribute("height",height);
+ var pad={l:10,r:56,t:14,b:24},W=width-pad.l-pad.r,H=height-pad.t-pad.b;
+ var t0=parseDay(rows[0][0]),t1=parseDay(rows[rows.length-1][0]),span=t1-t0||DAY;
+ var logs=rows.map(function(r){return Math.log(r[1])}),lmin=Math.min.apply(null,logs),lmax=Math.max.apply(null,logs);
+ if(lmax-lmin<0.05){var mid=(lmax+lmin)/2;lmin=mid-0.025;lmax=mid+0.025}
+ var padLog=(lmax-lmin)*0.04;lmin-=padLog;lmax+=padLog;
+ var xAt=function(ms){return pad.l+(ms-t0)/span*W},yAt=function(v){return pad.t+(1-(Math.log(v)-lmin)/(lmax-lmin))*H};
+ for(var g=0;g<5;g++){
+  var val=Math.exp(lmax-(lmax-lmin)*(g/4)),y=yAt(val);
+  svg.appendChild(svgEl("line",{x1:pad.l,y1:y,x2:pad.l+W,y2:y,stroke:"#7b8798","stroke-width":1,"stroke-opacity":g===4?.45:.18}));
+  var lbl=svgEl("text",{x:pad.l+W+6,y:y+3,class:"chart-axis"});lbl.textContent=fmtCompactPrice(val);svg.appendChild(lbl);
+ }
+ axisX(svg,pad,W,height,t0,t1,width<520?3:5);
+ // current cycle shading
+ var cur=DATA.current||{},curStart=cur.start?parseDay(cur.start):null;
+ if(curStart&&curStart>t0){
+  var cx=Math.max(pad.l,xAt(curStart));
+  svg.appendChild(svgEl("rect",{x:cx,y:pad.t,width:Math.max(0,pad.l+W-cx),height:H,fill:"#45d6a0","fill-opacity":.07}));
+ }
+ // halving markers
+ (DATA.cycles||[]).forEach(function(c){
+  if(c.current)return;
+  var ms=parseDay(c.end);if(ms<t0||ms>t1)return;
+  var x=xAt(ms);
+  svg.appendChild(svgEl("line",{x1:x,y1:pad.t,x2:x,y2:pad.t+H,stroke:"#5ba8ff","stroke-width":1,"stroke-dasharray":"4 4","stroke-opacity":.55}));
+  var lb=svgEl("text",{x:x+3,y:pad.t+11,class:"chart-axis"});lb.textContent=c.end.slice(0,4);svg.appendChild(lb);
+ });
+ // price line
+ var d="";
+ rows.forEach(function(r,idx){var px=xAt(parseDay(r[0])),py=yAt(r[1]);d+=(idx?"L":"M")+px.toFixed(1)+" "+py.toFixed(1)+" "});
+ svg.appendChild(svgEl("path",{d:d,fill:"none",stroke:"#f4b740","stroke-width":1.8,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ var cross=svgEl("line",{y1:pad.t,y2:pad.t+H,stroke:"#91c5ff","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});svg.appendChild(cross);
+ var dot=svgEl("circle",{r:4,fill:"#f4b740",stroke:"#0b1020","stroke-width":1.5,opacity:0});svg.appendChild(dot);
+ GEOM.price={pad:pad,W:W,H:H,width:width,rows:rows,xAt:xAt,yDot:function(r){return yAt(r[1])},cross:cross,dot:dot};
+ attachHover(svg,"priceTip",GEOM.price,function(r){return [t("legendBtc")+": "+fmtUsd(r[1],0)]});
+}
+function renderDualChart(opts){
+ var svg=document.getElementById(opts.svg);
+ if(!svg||!DATA)return;
+ var rows=opts.rows||[];
+ if(rows.length<2){emptyChart(opts.svg,t("noData"));return}
+ rows=sampleRows(rows,800);
+ var size=opts.compact?chartSize(svg,245,200):chartSize(svg,300,220),width=size.width,height=size.height;
+ svg.innerHTML="";svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("width",width);svg.setAttribute("height",height);
+ var pad={l:52,r:54,t:12,b:22},W=width-pad.l-pad.r,H=height-pad.t-pad.b;
+ var t0=parseDay(rows[0][0]),t1=parseDay(rows[rows.length-1][0]),span=t1-t0||DAY;
+ var xAt=function(ms){return pad.l+(ms-t0)/span*W};
+ var vals=rows.map(function(r){return r[1]}),vmin=opts.zeroBase?Math.min(0,Math.min.apply(null,vals)):Math.min.apply(null,vals),vmax=Math.max.apply(null,vals);
+ if(vmax===vmin){vmax=vmin+1}
+ var yLeft=function(v){return pad.t+(1-(v-vmin)/(vmax-vmin))*H};
+ // price series from the same x domain
+ var priceMap={};(DATA.binance&&DATA.binance.rows||[]).forEach(function(p){priceMap[p[0]]=p[1]});
+ var priceRows=[];rows.forEach(function(r){var p=priceMap[r[0]];if(p)priceRows.push([r[0],p])});
+ if(priceRows.length<2)priceRows=rows.map(function(r){return [r[0],null]});
+ var plogs=priceRows.filter(function(p){return p[1]>0}).map(function(p){return Math.log(p[1])});
+ var plmin=plogs.length?Math.min.apply(null,plogs):0,plmax=plogs.length?Math.max.apply(null,plogs):1;
+ if(plmax-plmin<0.05){var pmid=(plmax+plmin)/2;plmin=pmid-0.025;plmax=pmid+0.025}
+ var ppad=(plmax-plmin)*0.05;plmin-=ppad;plmax+=ppad;
+ var yRight=function(v){return pad.t+(1-(Math.log(v)-plmin)/(plmax-plmin))*H};
+ for(var g=0;g<4;g++){
+  var y=pad.t+H*(g/3);
+  svg.appendChild(svgEl("line",{x1:pad.l,y1:y,x2:pad.l+W,y2:y,stroke:"#7b8798","stroke-width":1,"stroke-opacity":g===3?.4:.16}));
+  var lv=vmax-(vmax-vmin)*(g/3);
+  var ll=svgEl("text",{x:pad.l-5,y:y+3,"text-anchor":"end",class:"chart-axis"});ll.textContent=opts.leftFmt(lv);svg.appendChild(ll);
+  if(plogs.length){
+   var pv=Math.exp(plmax-(plmax-plmin)*(g/3));
+   var rl=svgEl("text",{x:pad.l+W+5,y:y+3,class:"chart-axis"});rl.textContent=fmtCompactPrice(pv);svg.appendChild(rl);
+  }
+ }
+ axisX(svg,pad,W,height,t0,t1,width<520?3:4);
+ // area + line for left series
+ var line="",area="";
+ rows.forEach(function(r,idx){var px=xAt(parseDay(r[0])),py=yLeft(r[1]);line+=(idx?"L":"M")+px.toFixed(1)+" "+py.toFixed(1)+" ";});
+ area=line+"L"+xAt(t1).toFixed(1)+" "+(pad.t+H)+" L"+pad.l+" "+(pad.t+H)+" Z";
+ var gradId=opts.svg+"-grad";
+ var defs=svgEl("defs",{}),grad=svgEl("linearGradient",{id:gradId,x1:"0",y1:"0",x2:"0",y2:"1"});
+ grad.appendChild(svgEl("stop",{offset:"0%","stop-color":opts.color,"stop-opacity":".30"}));
+ grad.appendChild(svgEl("stop",{offset:"100%","stop-color":opts.color,"stop-opacity":"0"}));
+ defs.appendChild(grad);svg.appendChild(defs);
+ svg.appendChild(svgEl("path",{d:area,fill:"url(#"+gradId+")",stroke:"none"}));
+ svg.appendChild(svgEl("path",{d:line,fill:"none",stroke:opts.color,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+ // price line
+ if(plogs.length){
+  var pd="",started=false;
+  priceRows.forEach(function(p){if(!(p[1]>0)){started=false;return}var px=xAt(parseDay(p[0])),py=yRight(p[1]);pd+=(started?"L":"M")+px.toFixed(1)+" "+py.toFixed(1)+" ";started=true});
+  if(pd)svg.appendChild(svgEl("path",{d:pd,fill:"none",stroke:"#f4b740","stroke-width":1.4,"stroke-linejoin":"round","stroke-linecap":"round","stroke-opacity":.9}));
+ }
+ var cross=svgEl("line",{y1:pad.t,y2:pad.t+H,stroke:"#91c5ff","stroke-width":1,"stroke-dasharray":"3 3",opacity:0});svg.appendChild(cross);
+ var dot=svgEl("circle",{r:4,fill:opts.color,stroke:"#0b1020","stroke-width":1.5,opacity:0});svg.appendChild(dot);
+ var geom={pad:pad,W:W,H:H,width:width,rows:rows,xAt:xAt,yDot:function(r){return yLeft(r[1])},cross:cross,dot:dot};
+ attachHover(svg,opts.tip,geom,function(r){
+  var lines=[opts.leftLabel+": "+opts.leftFmt(r[1],true)];
+  var p=priceMap[r[0]];if(p)lines.push(t("legendBtcPrice")+": "+fmtUsd(p,0));
+  return lines;
+ });
+}
+/* ---------- tables ---------- */
+function channelKey(channel){
+ var c=String(channel||"");
+ if(c.indexOf("L1")>=0)return "ch_macro";
+ if(c.indexOf("L2")>=0)return "ch_supply";
+ return "ch_capital";
+}
+function renderCycleTable(){
+ var tbody=document.querySelector("#cycleTable tbody");if(!tbody||!DATA)return;
+ tbody.innerHTML="";
+ var rows=DATA.cycles||[];
+ if(!rows.length){
+  var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=t("noData");td.style.textAlign="center";tr.appendChild(td);tbody.appendChild(tr);return;
+ }
+ rows.forEach(function(c){
+  var tr=document.createElement("tr");if(c.current)tr.className="current";
+  var end=c.current?(DATA.as_of||c.end):c.end;
+  var cells=[
+   c.current?t("currentCycle"):(c.start.slice(0,4)+"–"+c.end.slice(0,4)),
+   fmtDate(c.start)+" → "+fmtDate(end),
+   fmtPct(c.return_pct),
+   fmtPct(c.max_drawdown_pct),
+   fmtPct(c.issuance_change_pct),
+   c.etf_net_flow==null?"—":fmtUsd(c.etf_net_flow,1)
+  ];
+  cells.forEach(function(value,idx){
+   var td=document.createElement("td");td.textContent=value;
+   if((idx===2||idx===3)&&value!=="—"){td.className=signClass(parseFloat(value))}
+   tr.appendChild(td);
   });
-
-  // The GitHub Pages mirror only publishes the primary page; send the
-  // secondary-product links to the production host that serves /cyclemark/.
-  var secondary=document.querySelectorAll("[data-secondary-link]");
-  if(/\.github\.io$/i.test(location.hostname)){
-    for(var s=0;s<secondary.length;s++){secondary[s].setAttribute("href","https://cyclemarket.predi.org/cyclemark/")}
+  tbody.appendChild(tr);
+ });
+}
+function renderEvidenceTable(){
+ var tbody=document.querySelector("#evidenceTable tbody");if(!tbody||!DATA)return;
+ tbody.innerHTML="";
+ var rows=(DATA.evidence&&DATA.evidence.rows)||[];
+ if(!rows.length){
+  var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=7;td.textContent=t("noData");td.style.textAlign="center";tr.appendChild(td);tbody.appendChild(tr);return;
+ }
+ rows.forEach(function(e){
+  var tr=document.createElement("tr");
+  var td1=document.createElement("td");td1.textContent=t("d_"+e.driver)||e.driver;tr.appendChild(td1);
+  var td2=document.createElement("td");var badge=document.createElement("span");badge.className="badge";badge.textContent=t(channelKey(e.channel));td2.appendChild(badge);tr.appendChild(td2);
+  var td3=document.createElement("td");td3.textContent=e.lag_weeks==null?"—":t("lagWeeks",{n:e.lag_weeks});tr.appendChild(td3);
+  var td4=document.createElement("td");
+  if(e.spearman_r==null){td4.textContent="—"}
+  else{
+   td4.appendChild(document.createTextNode(fmtNum(e.spearman_r,3)));
+   var bar=document.createElement("span"),fill=document.createElement("i");
+   bar.className="rbar";var w=Math.min(100,Math.abs(e.spearman_r)/0.9*100);
+   fill.style.width=w+"%";fill.className=e.spearman_r>=0?"pos":"neg";bar.appendChild(fill);td4.appendChild(bar);
   }
+  tr.appendChild(td4);
+  var td5=document.createElement("td");td5.textContent=(e.ci_low==null||e.ci_high==null)?"—":("["+fmtNum(e.ci_low,3)+", "+fmtNum(e.ci_high,3)+"]");tr.appendChild(td5);
+  var td6=document.createElement("td");td6.textContent=e.q_value==null?"—":(e.q_value<0.001?"<0.001":fmtNum(e.q_value,3));tr.appendChild(td6);
+  var td7=document.createElement("td");var cb=document.createElement("span");cb.className="badge "+e.conclusion;cb.textContent=t("c_"+e.conclusion);td7.appendChild(cb);tr.appendChild(td7);
+  tbody.appendChild(tr);
+ });
+}
+/* ---------- summary ---------- */
+function renderSummary(){
+ if(!DATA)return;
+ var cur=DATA.current||{};
+ text("asOf",DATA.as_of||"—");
+ text("btcPrice",fmtUsd(cur.btc_price,0));
+ var ret=document.getElementById("mReturn"),dd=document.getElementById("mDrawdown");
+ ret.textContent=fmtPct(cur.return_pct);ret.className=signClass(cur.return_pct);
+ dd.textContent=fmtPct(cur.max_drawdown_pct);dd.className=signClass(cur.max_drawdown_pct);
+ text("mStable",fmtUsd(cur.stablecoin_now,1));
+ text("mEtf",cur.etf_net_flow==null?"—":((cur.etf_net_flow>0?"+":"")+fmtUsd(cur.etf_net_flow,1)));
+ var sub=document.getElementById("stableSub");
+ if(cur.stablecoin_at_start&&cur.stablecoin_now){
+  var change=cur.stablecoin_now-cur.stablecoin_at_start;
+  var year=cur.start?cur.start.slice(0,4):"";
+  sub.textContent=t("stableSince",{change:(change>=0?"+":"")+fmtUsd(change,1),year:year});
+ }else{sub.textContent="—"}
+}
+function renderAll(){
+ renderSummary();renderPriceChart();
+ renderDualChart({svg:"stableChart",tip:"stableTip",rows:(DATA.stablecoin&&DATA.stablecoin.rows)||[],color:"#45d6a0",zeroBase:true,compact:true,leftLabel:t("legendStable"),leftFmt:function(v,full){return full?fmtUsd(v,0):"$"+(v/1e9).toFixed(0)+"B"}});
+ renderDualChart({svg:"etfChart",tip:"etfTip",rows:(DATA.etf&&DATA.etf.cumulative)||[],color:"#5ba8ff",zeroBase:true,compact:true,leftLabel:t("legendEtf"),leftFmt:function(v,full){return full?fmtUsd(v,1):"$"+(v/1e9).toFixed(1)+"B"}});
+ renderCycleTable();renderEvidenceTable();
+}
+/* ---------- boot ---------- */
+setLang(currentLang(),false);
+var theme=document.documentElement.getAttribute("data-theme")||"dark",themeButton=document.getElementById("themeToggle");
+function syncTheme(){themeButton.textContent=theme==="light"?"☾":"☀"}
+syncTheme();
+themeButton.addEventListener("click",function(){theme=theme==="light"?"dark":"light";document.documentElement.setAttribute("data-theme",theme);try{localStorage.setItem(STORE_THEME,theme)}catch(e){}syncTheme();if(DATA)renderAll()});
+document.getElementById("langToggle").addEventListener("click",function(){setLang(lang==="zh"?"en":"zh",true)});
+var secondary=document.querySelectorAll("[data-secondary-link]");
+if(/\.github\.io$/i.test(location.hostname)){
+ for(var s=0;s<secondary.length;s++)secondary[s].setAttribute("href","https://cyclemarket.predi.org/cyclemark/");
+}
+var resizeTimer=null;
+window.addEventListener("resize",function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(function(){if(DATA)renderAll()},160)});
+loadData().then(function(payload){DATA=payload;renderAll()}).catch(function(err){DATA_ERROR=err;showDataError()});
 })();
 </script>
 </body>

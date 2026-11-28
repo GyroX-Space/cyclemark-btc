@@ -23,7 +23,7 @@ The Pages workflow publishes the CMCI root page when Pages is enabled for the re
 Production serves both products from the daily-refresh host as a static site.
 
 - Web root: `/srv/cyclemark` on the EC2 instance, owned by the cron user.
-- After every refresh, `scripts/run_daily.sh` installs `web/index.html` as the root page, `web/cyclemark/index.html` plus `web/i18n/*.json` under `/srv/cyclemark/cyclemark/`, and `data/signals/{latest,history}.json` under `/srv/cyclemark/data/signals/`, so the site matches the 05:05 UTC run without a build or deploy step. The step is skipped on hosts without that directory.
+- After every refresh, `scripts/run_daily.sh` installs `web/index.html` as the root page, `web/data/cmci.json` under `/srv/cyclemark/data/`, `web/cyclemark/index.html` plus `web/i18n/*.json` under `/srv/cyclemark/cyclemark/`, and `data/signals/{latest,history}.json` under `/srv/cyclemark/data/signals/`, so the site matches the 05:05 UTC run without a build or deploy step. The step is skipped on hosts without that directory. `web/data/cmci.json` is rebuilt on the research host by `scripts/cmci_export_web.py`; the browser only renders it and never computes research numbers.
 - The nginx site block lives in `/etc/nginx/conf.d/zz-cyclemark.conf`. The `zz-` prefix matters: nginx makes the first `listen 80` block the default server, so an alphabetically earlier file would capture unmatched hosts, including load-balancer health checks.
 - TLS and host routing are handled by the `*.predi.org` load balancer in front of the instance; nginx listens on port 80 only.
 - DNS: `cyclemarket.predi.org` must resolve to the same load balancer as `predi.org`.

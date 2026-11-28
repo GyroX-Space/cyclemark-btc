@@ -34,6 +34,12 @@ DAILY_OUTPUT="$(python scripts/run_daily.py 2>&1)"
 DAILY_EXIT=$?
 echo "$DAILY_OUTPUT"
 
+# Rebuild the public CMCI payload from the research database. The database
+# lives only on this host, so the website never computes numbers in the browser.
+if [[ -f data/cmci/cmci.db ]]; then
+  python scripts/cmci_export_web.py || echo "CMCI web export failed (non-fatal)." >&2
+fi
+
 # Build a run marker that is ALWAYS written — so every cron trigger leaves
 # a trace in the repo, even when the data files don't change.
 RUN_AT_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -78,6 +84,9 @@ git add data/signals data/last_run.json
 if [[ -d data/market ]]; then
   git add data/market
 fi
+if [[ -f web/data/cmci.json ]]; then
+  git add web/data/cmci.json
+fi
 
 # Always commit + push — the last_run.json marker guarantees a diff every run.
 git config user.name "${GIT_AUTHOR_NAME:-CycleMark Daily Bot}"
@@ -99,6 +108,10 @@ if [[ -d "$WEB_ROOT" && -w "$WEB_ROOT" ]]; then
   install -d "$WEB_ROOT/data/signals"
   install -m 644 data/signals/latest.json "$WEB_ROOT/data/signals/latest.json"
   install -m 644 data/signals/history.json "$WEB_ROOT/data/signals/history.json"
+  install -d "$WEB_ROOT/data"
+  if [[ -f web/data/cmci.json ]]; then
+    install -m 644 web/data/cmci.json "$WEB_ROOT/data/cmci.json"
+  fi
   echo "Published CMCI at $WEB_ROOT and CycleMark BTC at $WEB_ROOT/cyclemark"
 else
   echo "Web root $WEB_ROOT is missing or not writable; dashboard not published." >&2
