@@ -75,9 +75,9 @@ def detect_episodes(
             trough_day, trough_close = day, close
 
     current = {
-        "peak_day": peak_day,
+        "peak_day": peak_day.isoformat(),
         "peak_close": peak_close,
-        "trough_day": trough_day,
+        "trough_day": trough_day.isoformat(),
         "trough_close": trough_close,
         "drawdown_pct": round((trough_close / peak_close - 1.0) * 100.0, 4),
         "threshold_met": trough_close <= peak_close * (1.0 - threshold),
