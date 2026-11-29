@@ -393,7 +393,8 @@ class AuditService:
     def _audit_replays(self) -> tuple[list[dict[str, Any]], list[_Finding]]:
         jobs = self.conn.execute(
             "SELECT r.replay_job_id, r.dataset_version_id, r.as_of_utc, "
-            "r.replay_result_hash, r.row_count, r.snapshot_path, v.status AS version_status "
+            "r.replay_result_hash, r.row_count, r.snapshot_path, r.created_by, "
+            "v.status AS version_status "
             "FROM replay_jobs r "
             "JOIN dataset_versions v ON v.dataset_version_id = r.dataset_version_id "
             "ORDER BY r.created_at_utc, r.replay_job_id"
@@ -439,7 +440,13 @@ class AuditService:
                     )
                 )
             snapshot = job["snapshot_path"]
-            if snapshot and not Path(snapshot).exists():
+            # Full-range replay snapshots are reproducible bulk artifacts and
+            # are intentionally not retained; only their hash/row count matter.
+            if (
+                snapshot
+                and job["created_by"] != "cmci_replay_range"
+                and not Path(snapshot).exists()
+            ):
                 findings.append(
                     _Finding(
                         "warning",
