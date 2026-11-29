@@ -90,6 +90,16 @@ python scripts/cmci_relationships.py
 - 口径决定：2017-08-17 起以 Binance BTCUSDT/ETHUSDT 为主序列；2014-09-17 至 2017-08-16 仅用 Yahoo BTC 延伸，并保留“不同场所/计价口径”标记。Yahoo ETH 起点为 2017-11-09，不用其他来源补 2015–2017。
 - Kraken：完整历史 OHLCVT 仅能手动导出 CSV，无公开无密钥接口，本轮记录为 `unavailable`，未估算、未模拟。
 
+### D4 稳定币分链评估
+
+DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circulating` 与 `bridgedTo`）。以 USDT 为例（2026-11-28）：
+
+- 有余额的链共 131 条，逐链 `circulating` 合计 1,736.67 亿美元，与资产层 `totalCirculating` 一致；另有 32 条链最新值为 0。
+- 高度集中：Tron 约 52.5%、Ethereum 约 37.7%、BSC 约 5.3%，前两条链合计约 90.2%。
+- 逐链时间序列起点不同，链集合持续变化；`bridgedTo` 与 `circulating` 不能直接相加，否则会把跨链桥接供应重复计算。
+
+结论：本轮不把 131 条链拆成 131 个核心指标。核心数据集保留稳定币总量与单币总量；逐链拆分只在明确研究假设（如 Tron vs Ethereum 的结构差异）时按需提取，并单独处理桥接口径。该评估不产生新的估算数据。
+
 ## 3. 治理与授权登记
 
 已登记 9 个数据源及其授权条款：

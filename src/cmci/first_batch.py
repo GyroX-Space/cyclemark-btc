@@ -111,7 +111,46 @@ STABLECOIN_COINS: dict[str, str] = {
     "USDT": "STABLECOIN_USDT_SUPPLY",
     "USDC": "STABLECOIN_USDC_SUPPLY",
     "DAI": "STABLECOIN_DAI_SUPPLY",
-    "USDE": "STABLECOIN_USDE_SUPPLY",
+    "USDe": "STABLECOIN_USDE_SUPPLY",
+    "FDUSD": "STABLECOIN_FDUSD_SUPPLY",
+}
+
+
+def resolve_stablecoin_id(assets: list[dict[str, Any]], symbol: str) -> str | None:
+    """Resolve a DefiLlama coin id without symbol-collision ambiguity.
+
+    DefiLlama lists case variants (for example ``USDe`` and ``USDE``) as
+    different assets, so an exact symbol match always wins. A case-insensitive
+    match is accepted only when it is unique.
+    """
+    exact = [asset for asset in assets if asset.get("symbol") == symbol]
+    if len(exact) == 1:
+        return str(exact[0]["id"])
+    folded = [
+        asset
+        for asset in assets
+        if str(asset.get("symbol", "")).upper() == symbol.upper()
+    ]
+    if len(folded) == 1:
+        return str(folded[0]["id"])
+    return None
+
+
+# Per-fund net flows published by the TFTC tracker. AUM is only available at
+# the aggregate level, so no per-fund AUM series is created.
+ETF_FUNDS: dict[str, str] = {
+    "IBIT": "iShares Bitcoin Trust",
+    "FBTC": "Fidelity Wise Origin Bitcoin Fund",
+    "GBTC": "Grayscale Bitcoin Trust",
+    "ARKB": "ARK 21Shares Bitcoin ETF",
+    "BITB": "Bitwise Bitcoin ETF",
+    "HODL": "VanEck Bitcoin ETF",
+    "BTCW": "WisdomTree Bitcoin Fund",
+    "BRRR": "Valkyrie Bitcoin Fund",
+    "EZBC": "Franklin Bitcoin ETF",
+    "BTCO": "Invesco Galaxy Bitcoin ETF",
+    "BTC": "Grayscale Bitcoin Mini Trust",
+    "MSBT": "Morgan Stanley Bitcoin Trust",
 }
 
 _INDICATORS: list[IndicatorSpec] = [
@@ -198,12 +237,37 @@ _INDICATORS: list[IndicatorSpec] = [
     IndicatorSpec("STABLECOIN_USDE_SUPPLY", "USDe 供应量", Layer.L4, "stablecoin", "USD", "daily", "numeric",
                   "Ethena USDe circulating supply from DefiLlama; single stablecoin.", "B",
                   "USDe only", False, "internal_research", "partial_coverage", None),
+    IndicatorSpec("STABLECOIN_FDUSD_SUPPLY", "FDUSD 供应量", Layer.L4, "stablecoin", "USD", "daily", "numeric",
+                  "First Digital USD (FDUSD) circulating supply from DefiLlama; single stablecoin.", "B",
+                  "FDUSD only", False, "internal_research", "partial_coverage", None),
     IndicatorSpec("BTC_SPOT_ETF_NET_FLOW", "美国现货 BTC ETF 净流入", Layer.L4, "etf_flow", "USD", "trading_day", "numeric",
                   "Daily US spot Bitcoin ETF net flow; structurally new from 2024-01-11.", "A",
                   "US spot Bitcoin ETFs only", False, "internal_and_commercial", "partial_coverage", "2024-01-11"),
     IndicatorSpec("BTC_SPOT_ETF_AUM", "美国现货 BTC ETF 资产规模", Layer.L4, "etf_flow", "USD", "trading_day", "numeric",
                   "Combined total net assets of US spot Bitcoin ETFs.", "B",
                   "US spot Bitcoin ETFs only", False, "internal_and_commercial", "partial_coverage", "2024-01-11"),
+    *[
+        IndicatorSpec(
+            f"BTC_ETF_FLOW_{symbol}",
+            f"{symbol} 单只 ETF 净流入",
+            Layer.L4,
+            "etf_flow",
+            "USD",
+            "trading_day",
+            "numeric",
+            (
+                f"Daily net flow for {name} ({symbol}) from the TFTC per-fund table; "
+                "published zeros are kept as zeros, and missing sessions stay missing."
+            ),
+            "B",
+            f"{symbol} only, per-fund table via TFTC",
+            False,
+            "internal_and_commercial",
+            "partial_coverage",
+            "2024-01-11",
+        )
+        for symbol, name in ETF_FUNDS.items()
+    ],
     # L5
     IndicatorSpec("BTC_USD_OHLCV", "BTC/USD 日线 OHLCV", Layer.L5, "price", "USD", "daily", "numeric",
                   "Daily BTC/USD bar; exchange-derived close and OHLCV text.", "A",
@@ -749,15 +813,10 @@ class FirstBatchService:
         try:
             listed = connectors.fetch_defillama_stablecoin_list()
             assets = listed.data.get("peggedAssets", [])
-            by_symbol = {
-                str(asset.get("symbol", "")).upper(): str(asset.get("id"))
-                for asset in assets
-                if asset.get("id") is not None
-            }
             for symbol, code in STABLECOIN_COINS.items():
-                coin_id = by_symbol.get(symbol)
+                coin_id = resolve_stablecoin_id(assets, symbol)
                 if coin_id is None:
-                    report.skipped.append(f"{symbol}: DefiLlama 列表中没有该币种")
+                    report.skipped.append(f"{symbol}: DefiLlama 列表中没有唯一匹配的币种")
                     continue
                 history = connectors.fetch_defillama_coin_history(coin_id)
                 rows = connectors.defillama_coin_rows(history.data)
@@ -781,6 +840,13 @@ class FirstBatchService:
                 rows = connectors.tftc_rows(fetched.data, field=field)
                 result = self._ingest(code, "TFTC", rows, batch=f"D5-{code}")
                 report.results.append({"indicator": code, "rows": result.records_inserted})
+            for symbol in ETF_FUNDS:
+                code = f"BTC_ETF_FLOW_{symbol}"
+                rows = connectors.tftc_per_etf_rows(fetched.data, fund_symbol=symbol)
+                result = self._ingest(code, "TFTC", rows, batch=f"D5-{code}")
+                report.results.append(
+                    {"indicator": code, "rows": result.records_inserted, "fund": symbol}
+                )
         except Exception as exc:  # noqa: BLE001
             report.skipped.append(f"etf: {exc}")
         return report

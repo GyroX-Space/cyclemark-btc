@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from cmci import AuditService, Registry, ReplayService, ResearchDatasetService  # noqa: E402
-from cmci.first_batch import FRED_SERIES  # noqa: E402
+from cmci.first_batch import ETF_FUNDS, FRED_SERIES  # noqa: E402
 
 DEFAULT_DB = ROOT / "data" / "cmci" / "cmci.db"
 PROJECT_CODE = "cmci"
@@ -37,8 +37,10 @@ L4_MEMBERS = [
     "STABLECOIN_USDC_SUPPLY",
     "STABLECOIN_DAI_SUPPLY",
     "STABLECOIN_USDE_SUPPLY",
+    "STABLECOIN_FDUSD_SUPPLY",
     "BTC_SPOT_ETF_NET_FLOW",
     "BTC_SPOT_ETF_AUM",
+    *[f"BTC_ETF_FLOW_{symbol}" for symbol in ETF_FUNDS],
 ]
 
 PARTITIONS = [

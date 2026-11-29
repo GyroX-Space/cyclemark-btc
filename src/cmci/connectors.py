@@ -596,6 +596,32 @@ def tftc_rows(payload: dict[str, Any], *, field: str) -> list[dict[str, Any]]:
     return rows
 
 
+def tftc_per_etf_rows(
+    payload: dict[str, Any], *, fund_symbol: str
+) -> list[dict[str, Any]]:
+    """Per-fund daily net flow. Published zeros are kept as zeros, not gaps."""
+    days = payload.get("days")
+    if not isinstance(days, list):
+        raise ConnectorError("TFTC 响应缺少 days")
+    rows: list[dict[str, Any]] = []
+    for item in days:
+        per_etf = item.get("perEtfUsd")
+        if not isinstance(per_etf, dict) or fund_symbol not in per_etf:
+            continue
+        raw = per_etf.get(fund_symbol)
+        if raw is None:
+            continue
+        try:
+            day = date.fromisoformat(item["date"])
+        except (KeyError, ValueError) as exc:
+            raise ConnectorError(f"TFTC 日期非法: {item!r}") from exc
+        start, end = _bounds(day)
+        rows.append(_row(start, end, raw, available_time=_day_plus(day, 2)))
+    if not rows:
+        raise ConnectorError(f"TFTC 响应没有 {fund_symbol} 的单只 ETF 数据")
+    return rows
+
+
 # ----------------------------------------------------------------- Yahoo
 YAHOO_SYMBOLS = {"BTC_USD_OHLCV": "BTC-USD", "ETH_USD_OHLCV": "ETH-USD"}
 

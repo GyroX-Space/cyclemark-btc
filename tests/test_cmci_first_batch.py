@@ -340,6 +340,68 @@ def test_api_key_is_redacted_from_errors():
     assert "api_key=***" in redacted
 
 
+def test_stablecoin_id_prefers_exact_symbol_and_rejects_ambiguity():
+    from cmci.first_batch import resolve_stablecoin_id
+
+    assets = [
+        {"id": "146", "symbol": "USDe"},
+        {"id": "264", "symbol": "USDE"},
+        {"id": "119", "symbol": "FDUSD"},
+    ]
+    assert resolve_stablecoin_id(assets, "USDe") == "146"
+    assert resolve_stablecoin_id(assets, "FDUSD") == "119"
+    assert resolve_stablecoin_id(assets, "USDE") == "264"
+    assert resolve_stablecoin_id(assets, "DAI") is None
+
+
+def test_fdusd_is_registered_with_its_own_indicator():
+    from cmci.first_batch import SPEC_BY_CODE
+
+    registry = Registry(":memory:")
+    service = FirstBatchService(registry)
+    service.ensure_registered()
+
+    assert SPEC_BY_CODE["STABLECOIN_FDUSD_SUPPLY"].category == "stablecoin"
+    assert registry.get_indicator("STABLECOIN_FDUSD_SUPPLY").layer == "L4"
+    registry.close()
+
+
+def test_tftc_per_etf_rows_keep_published_zeros_and_skip_missing_funds():
+    payload = {
+        "days": [
+            {
+                "date": "2024-01-11",
+                "perEtfUsd": {"IBIT": 111700000, "GBTC": -95100000},
+            },
+            {
+                "date": "2024-01-12",
+                "perEtfUsd": {"IBIT": 0, "GBTC": -10000000},
+            },
+        ]
+    }
+    rows = connectors.tftc_per_etf_rows(payload, fund_symbol="IBIT")
+    assert [row["value"] for row in rows] == [111700000, 0]
+    assert rows[0]["period_start"] == "2024-01-11T00:00:00Z"
+    assert rows[0]["available_time"] == "2024-01-13T23:59:59Z"
+
+    with pytest.raises(connectors.ConnectorError):
+        connectors.tftc_per_etf_rows(payload, fund_symbol="FBTC")
+
+
+def test_per_etf_indicators_are_registered():
+    from cmci.first_batch import ETF_FUNDS
+
+    registry = Registry(":memory:")
+    service = FirstBatchService(registry)
+    service.ensure_registered()
+
+    for symbol in ETF_FUNDS:
+        indicator = registry.get_indicator(f"BTC_ETF_FLOW_{symbol}")
+        assert indicator.layer == "L4"
+        assert indicator.category == "etf_flow"
+    registry.close()
+
+
 def test_fred_matrix_keeps_only_changes():
     payload = {
         "observations": [
