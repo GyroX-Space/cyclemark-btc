@@ -69,6 +69,11 @@ def main() -> int:
     parser.add_argument("--report", default=str(ROOT / "data" / "cmci" / "core-build-report.json"))
     parser.add_argument("--skip-audit", action="store_true")
     parser.add_argument("--new-version", action="store_true")
+    parser.add_argument(
+        "--reason",
+        default="Add newly ingested series to the sealed core dataset.",
+        help="change reason recorded on a new dataset version",
+    )
     args = parser.parse_args()
 
     registry = Registry(args.db)
@@ -104,7 +109,7 @@ def main() -> int:
                 time_start="2015-01-01T00:00:00Z",
                 time_end="2026-11-28T23:59:59Z",
                 change_reason=(
-                    "Add L1 FRED/ALFRED vintage series to the sealed core dataset."
+                    args.reason
                     if args.new_version
                     else "First real-data batch: D2-D5 ingested; D1 FRED/ALFRED pending API key."
                 ),
