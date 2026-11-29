@@ -125,6 +125,8 @@ python scripts/cmci_cycle_candidates.py
 
 输出：`data/cmci/cycles/cycle-candidates.json`。
 
+R1 候选阶段标签已生成：`docs/cmci-btc-cycle-phases-v0.1.md`（`python scripts/cmci_cycle_phases.py`）。阶段标签同样是候选结果，待复核；阶段 1–3 内最大回撤 ≤ -40% 时降为低置信度并保留替代划分。
+
 ## 9. 限制
 
 - 价格序列为 Yahoo Finance BTC-USD 参考序列，收盘价口径，不是全球现货指数。
