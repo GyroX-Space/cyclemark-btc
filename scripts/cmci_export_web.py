@@ -14,13 +14,14 @@ import argparse
 import json
 import sqlite3
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from cmci.cycle_framework import detect_episodes  # noqa: E402
 from cmci.stages import build_stages  # noqa: E402
 
 DEFAULT_DB = ROOT / "data" / "cmci" / "cmci.db"
@@ -34,6 +35,9 @@ STABLECOIN_CODE = "STABLECOIN_TOTAL_SUPPLY"
 # DefiLlama's aggregate history before 2020 is visibly incomplete; the public
 # chart starts at the first reliable date instead of showing misleading values.
 STABLECOIN_RELIABLE_START = "2020-01-01"
+# Protocol-fixed next halving height; the calendar date is an estimate, so the
+# page labels the countdown as an estimate rather than a confirmed event.
+NEXT_HALVING_DATE = date(2028, 4, 20)
 ETF_FLOW_CODE = "BTC_SPOT_ETF_NET_FLOW"
 
 CONCLUSION_CODES = {
@@ -174,6 +178,32 @@ def build_payload(
     latest_price = price[-1][1]
     as_of = price_binance[-1][0] if price_binance else price[-1][0]
 
+    points = [(date.fromisoformat(day), value) for day, value in price]
+    completed, current_r0 = detect_episodes(points, threshold=0.70)
+    cycle_state: dict[str, Any] = {}
+    if current_r0 is not None:
+        start_day = completed[-1].trough_day if completed else points[0][0]
+        drawdown = float(current_r0["drawdown_pct"])
+        downturn = drawdown <= -20.0
+        cycle_state = {
+            "cycle_id": f"C{len(completed) + 1}",
+            "start_date": start_day.isoformat(),
+            "peak_date": current_r0["peak_day"],
+            "peak_price": round(float(current_r0["peak_close"]), 2),
+            "trough_date": current_r0["trough_day"],
+            "drawdown_pct": round(drawdown, 2),
+            "phase_id": 5 if downturn else 3,
+            "phase_key": "downturn" if downturn else "expansion",
+            "status": "unconfirmed",
+            "label_type": "retrospective_candidate",
+        }
+
+    if stages and stages.get("cycle_clock"):
+        stages["cycle_clock"]["next_halving"] = NEXT_HALVING_DATE.isoformat()
+        stages["cycle_clock"]["days_until"] = (
+            NEXT_HALVING_DATE - date.fromisoformat(as_of)
+        ).days
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "as_of": as_of,
@@ -205,6 +235,7 @@ def build_payload(
             "rows": evidence,
         },
         "stages": stages,
+        "cycle_state": cycle_state,
     }
 
 

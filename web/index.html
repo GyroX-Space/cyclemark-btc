@@ -81,6 +81,24 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .chart-wrap svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .chart-axis{fill:var(--muted);font-size:10px}
 .chart-note{color:var(--muted);font-size:10.5px;margin:6px 2px 0;line-height:1.5}
+.cycle-wheel-panel{margin-bottom:12px}
+.wheel-head h3{margin:0 0 4px;font-size:14px}
+.wheel-head p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.5}
+.wheel-wrap{display:flex;justify-content:center;margin:8px 0 2px}
+#cycleWheel{width:100%;max-width:520px;height:auto}
+.wheel-arc{fill:none;stroke:#526d8f;stroke-width:1.8;marker-end:url(#wheelArrow)}
+.wheel-halo{fill:rgba(244,183,64,.10);stroke:none;opacity:0}
+.wheel-node{fill:var(--panel2);stroke:#526d8f;stroke-width:1.6}
+.wheel-node-label{fill:var(--muted);font-size:10.5px;letter-spacing:.02em}
+.wheel-num{fill:var(--muted);font-size:11px;font-weight:700;text-anchor:middle}
+.wheel-current .wheel-halo{opacity:1}
+.wheel-current .wheel-node{stroke:var(--amber);stroke-width:2.6;fill:rgba(244,183,64,.14)}
+.wheel-current .wheel-node-label{fill:var(--amber)}
+.wheel-current .wheel-num{fill:var(--amber)}
+.wheel-center-top{fill:var(--text);font-size:17px;font-weight:800;text-anchor:middle}
+.wheel-center-mid{fill:var(--amber);font-size:12px;font-weight:700;text-anchor:middle}
+.wheel-center-sub{fill:var(--muted);font-size:10px;text-anchor:middle}
+@media(max-width:760px){.wheel-wrap{overflow-x:auto}}
 .chart-tip{position:fixed;z-index:30;pointer-events:none;background:#0d1526;border:1px solid #35577c;border-radius:10px;padding:8px 10px;font-size:11.5px;color:var(--text);opacity:0;transition:opacity .12s;max-width:230px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .chart-tip.show{opacity:1}
 .chart-tip .tip-date{font-weight:700;margin-bottom:2px}
@@ -168,9 +186,9 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 <aside class="panel snapshot">
 <div class="snap-head"><span data-i18n="snapshotTitle">Current cycle</span><span><span data-i18n="asOf">As of</span> <b id="asOf">—</b></span></div>
 <div class="stage-pair">
-<div class="stage-row"><span class="stage-k" data-i18n="l1Label">Level 1 · Macro regime</span><span class="stage-v"><b id="heroMacro">—</b><span class="stage-meta" id="heroMacroMeta"></span></span></div>
+<div class="stage-row"><span class="stage-k" data-i18n="cyclePhaseLabel">Cycle phase</span><span class="stage-v"><b id="heroCyclePhase">—</b><span class="stage-meta" id="heroCycleMeta"></span></span></div>
 <div class="stage-row"><span class="stage-k" data-i18n="l2Label">Level 2 · Crypto phase</span><span class="stage-v"><b id="heroCrypto">—</b><span class="stage-meta" id="heroCryptoMeta"></span></span></div>
-<div class="stage-row"><span class="stage-k" data-i18n="cycleClockLabel">Halving clock</span><span class="stage-v"><b id="clockDays">—</b><span class="stage-meta" id="clockPct"></span></span></div>
+<div class="stage-row"><span class="stage-k" data-i18n="nextHalvingLabel">Next halving</span><span class="stage-v"><b id="clockDays">—</b><span class="stage-meta" id="clockPct"></span></span></div>
 </div>
 <div class="snap-price"><span id="btcPrice">—</span><small>BTCUSDT</small></div>
 <div class="snap-grid">
@@ -186,6 +204,32 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 
 <section class="section" id="stages">
 <div class="section-head"><div><h2 data-i18n="secStagesTitle">Where the cycle stands</h2><p data-i18n="secStagesSub">Two independent classifications: the macro regime that sets the backdrop, and the crypto phase that sets the risk budget.</p></div></div>
+<div class="panel cycle-wheel-panel">
+<div class="wheel-head"><h3 data-i18n="wheelTitle">The cycle as a loop</h3><p data-i18n="wheelSub">Six descriptive phases connected in order. The loop is a research map, not a claim that every cycle repeats identically.</p></div>
+<div class="wheel-wrap">
+<svg id="cycleWheel" viewBox="0 0 460 420" role="img" aria-label="Six-phase Bitcoin cycle loop">
+<defs><marker id="wheelArrow" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#526d8f"></path></marker></defs>
+<g>
+<path class="wheel-arc" d="M248.4 79.3 A132 132 0 0 1 334.0 128.7"></path>
+<path class="wheel-arc" d="M352.4 160.6 A132 132 0 0 1 352.4 259.4"></path>
+<path class="wheel-arc" d="M334.0 291.3 A132 132 0 0 1 248.4 340.7"></path>
+<path class="wheel-arc" d="M211.6 340.7 A132 132 0 0 1 126.0 291.3"></path>
+<path class="wheel-arc" d="M107.6 259.4 A132 132 0 0 1 107.6 160.6"></path>
+<path class="wheel-arc" d="M126.0 128.7 A132 132 0 0 1 211.6 79.3"></path>
+</g>
+<g class="wheel-group" id="wheelPhase1"><circle class="wheel-halo" cx="230" cy="78" r="30"></circle><circle class="wheel-node" cx="230" cy="78" r="19"></circle><text class="wheel-num" x="230" y="82">1</text><text class="wheel-node-label" x="230" y="26" text-anchor="middle"><tspan x="230" data-i18n="wheel1a">Bottom</tspan><tspan x="230" dy="13" data-i18n="wheel1b">accumulation</tspan></text></g>
+<g class="wheel-group" id="wheelPhase2"><circle class="wheel-halo" cx="344.3" cy="144" r="30"></circle><circle class="wheel-node" cx="344.3" cy="144" r="19"></circle><text class="wheel-num" x="344.3" y="148">2</text><text class="wheel-node-label" x="380.7" y="113"><tspan x="380.7" data-i18n="wheel2a">Early</tspan><tspan x="380.7" dy="13" data-i18n="wheel2b">expansion</tspan></text></g>
+<g class="wheel-group" id="wheelPhase3"><circle class="wheel-halo" cx="344.3" cy="276" r="30"></circle><circle class="wheel-node" cx="344.3" cy="276" r="19"></circle><text class="wheel-num" x="344.3" y="280">3</text><text class="wheel-node-label" x="380.7" y="287"><tspan x="380.7" data-i18n="wheel3a">Full</tspan><tspan x="380.7" dy="13" data-i18n="wheel3b">expansion</tspan></text></g>
+<g class="wheel-group" id="wheelPhase4"><circle class="wheel-halo" cx="230" cy="342" r="30"></circle><circle class="wheel-node" cx="230" cy="342" r="19"></circle><text class="wheel-num" x="230" y="346">4</text><text class="wheel-node-label" x="230" y="374" text-anchor="middle"><tspan x="230" data-i18n="wheel4a">Top</tspan><tspan x="230" dy="13" data-i18n="wheel4b">distribution</tspan></text></g>
+<g class="wheel-group" id="wheelPhase5"><circle class="wheel-halo" cx="115.7" cy="276" r="30"></circle><circle class="wheel-node" cx="115.7" cy="276" r="19"></circle><text class="wheel-num" x="115.7" y="280">5</text><text class="wheel-node-label" x="79.3" y="287" text-anchor="end"><tspan x="79.3" data-i18n="wheel5a">Down</tspan><tspan x="79.3" dy="13" data-i18n="wheel5b">turn</tspan></text></g>
+<g class="wheel-group" id="wheelPhase6"><circle class="wheel-halo" cx="115.7" cy="144" r="30"></circle><circle class="wheel-node" cx="115.7" cy="144" r="19"></circle><text class="wheel-num" x="115.7" y="148">6</text><text class="wheel-node-label" x="79.3" y="113" text-anchor="end"><tspan x="79.3" data-i18n="wheel6a">Base</tspan><tspan x="79.3" dy="13" data-i18n="wheel6b">rebuild</tspan></text></g>
+<text class="wheel-center-top" id="wheelCenterTop" x="230" y="196">C3</text>
+<text class="wheel-center-mid" id="wheelCenterMid" x="230" y="217">Downturn</text>
+<text class="wheel-center-sub" id="wheelCenterSub" x="230" y="234">unconfirmed</text>
+</svg>
+</div>
+<p class="chart-note" data-i18n="wheelNote">The highlighted node is the current retrospective candidate. C3 phase 5 is unconfirmed; this is not a real-time signal.</p>
+</div>
 <div class="stage-cards">
 <div class="panel stage-card">
 <div class="stage-card-head"><span class="stage-k" data-i18n="l1Label">Level 1 · Macro regime</span><span class="badge" id="macroConfidence">—</span></div>
@@ -329,7 +373,7 @@ var I18N={
   heroTitle:"Read the Bitcoin cycle with evidence, not narrative.",
   heroLead:"CMCI combines macro conditions, Bitcoin's supply mechanics and capital flows into one auditable view of where the cycle stands — and what the data can, and cannot, support.",
   ctaEvidence:"See the evidence",ctaSecondary:"Open CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
-  snapshotTitle:"Current halving interval",asOf:"As of",mReturn:"Interval return",mDrawdown:"Max drawdown",mStable:"Stablecoin supply",mEtf:"ETF net flow",
+  snapshotTitle:"Current state",asOf:"As of",mReturn:"Interval return",mDrawdown:"Max drawdown",mStable:"Stablecoin supply",mEtf:"ETF net flow",
   snapshotNote:"Observations only. CMCI does not issue buy or sell signals.",
   snapRead:"Since the {year} halving: price {ret}, max drawdown {dd}; stablecoin supply {sc}, spot ETF net flow {etf}.",
   l1Label:"Level 1 · Macro regime",l2Label:"Level 2 · Crypto phase",
@@ -343,6 +387,12 @@ var I18N={
   posture_offensive:"Offensive",posture_constructive:"Constructive",posture_neutral:"Neutral",posture_cautious:"Cautious",posture_defensive:"Defensive",
   macroSub:"Since {since} · {weeks} weeks · Liquidity {liq}, {stress}",cryptoSub:"Since {since} · {weeks} weeks",provisional:" · provisional",weeksShort:"{n}w",
   cycleClockLabel:"Halving clock",dayN:"Day {n}",of4y:"{pct}% of the 4-year window",
+  cyclePhaseLabel:"Cycle phase",nextHalvingLabel:"Next halving (est.)",daysUntil:"{n} days",pctElapsed:"{pct}% elapsed",
+  cycle_phase_1:"Bottom / accumulation",cycle_phase_2:"Early expansion",cycle_phase_3:"Full expansion",cycle_phase_4:"Top / distribution",cycle_phase_5:"Downturn",cycle_phase_6:"Rebuild",
+  cyclePhaseMeta:"{cycle} · {status} · {dd} from peak",status_unconfirmed:"unconfirmed",status_confirmed:"confirmed",
+  wheelTitle:"The cycle as a loop",wheelSub:"Six descriptive phases connected in order. The loop is a research map, not a claim that every cycle repeats identically.",
+  wheelNote:"The highlighted node is the current retrospective candidate. C3 phase 5 is unconfirmed; this is not a real-time signal.",
+  wheel1a:"Bottom",wheel1b:"accumulation",wheel2a:"Early",wheel2b:"expansion",wheel3a:"Full",wheel3b:"expansion",wheel4a:"Top",wheel4b:"distribution",wheel5a:"Down",wheel5b:"turn",wheel6a:"Base",wheel6b:"rebuild",
   implication_expansion:"Liquidity is supportive and stress is low; the macro backdrop leaves room for risk.",
   implication_late_cycle:"Liquidity is tightening while stress is still contained; late-cycle conditions favor selectivity.",
   implication_contraction:"Liquidity is tight and stress is high; capital preservation dominates.",
@@ -404,7 +454,7 @@ var I18N={
   heroTitle:"用证据读懂比特币周期，而不是靠叙事。",
   heroLead:"CMCI 将宏观环境、比特币供给机制与资本流合并为一套可审计的周期视图，说明周期走到哪里，以及数据能支持什么、不能支持什么。",
   ctaEvidence:"查看证据",ctaSecondary:"打开 CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
-  snapshotTitle:"当前减半区间",asOf:"截至",mReturn:"区间收益",mDrawdown:"最大回撤",mStable:"稳定币供应",mEtf:"ETF 净流入",
+  snapshotTitle:"当前状态",asOf:"截至",mReturn:"区间收益",mDrawdown:"最大回撤",mStable:"稳定币供应",mEtf:"ETF 净流入",
   snapshotNote:"仅为观测，不构成买入或卖出信号。",
   snapRead:"自 {year} 年减半以来：价格 {ret}，最大回撤 {dd}；稳定币供应 {sc}，现货 ETF 净流入 {etf}。",
   l1Label:"第一层 · 宏观阶段",l2Label:"第二层 · 加密周期阶段",
@@ -418,6 +468,12 @@ var I18N={
   posture_offensive:"进攻",posture_constructive:"偏积极",posture_neutral:"中性",posture_cautious:"偏谨慎",posture_defensive:"防守",
   macroSub:"自 {since} 起 · {weeks} 周 · 流动性{liq}，{stress}",cryptoSub:"自 {since} 起 · {weeks} 周",provisional:" · 初步",weeksShort:"{n} 周",
   cycleClockLabel:"减半时钟",dayN:"第 {n} 天",of4y:"四年窗口的 {pct}%",
+  cyclePhaseLabel:"大周期阶段",nextHalvingLabel:"下一次减半（估算）",daysUntil:"{n} 天",pctElapsed:"区间已走 {pct}%",
+  cycle_phase_1:"底部形成 / 积累",cycle_phase_2:"趋势启动",cycle_phase_3:"全面扩张",cycle_phase_4:"顶部 / 分配",cycle_phase_5:"趋势下行",cycle_phase_6:"底部重构",
+  cyclePhaseMeta:"{cycle} · {status} · 距顶部 {dd}",status_unconfirmed:"未确认",status_confirmed:"已确认",
+  wheelTitle:"周期闭环",wheelSub:"六个描述性阶段按顺序连接。闭环是研究地图，不代表每轮周期都会完全相同地重复。",
+  wheelNote:"高亮节点是当前的事后候选阶段。C3 的第 5 阶段尚未确认，不是实时信号。",
+  wheel1a:"底部",wheel1b:"积累",wheel2a:"趋势",wheel2b:"启动",wheel3a:"全面",wheel3b:"扩张",wheel4a:"顶部",wheel4b:"分配",wheel5a:"趋势",wheel5b:"下行",wheel6a:"底部",wheel6b:"重构",
   implication_expansion:"流动性提供支撑且压力较低，宏观背景为风险资产留出空间。",
   implication_late_cycle:"流动性在收紧，但压力仍可控；周期后段更适合精选而非全面进攻。",
   implication_contraction:"流动性紧张且压力高，资本保全优先。",
@@ -807,15 +863,23 @@ var PHASE_COLORS={accumulation:"#74e0c0",markup:"#45d6a0",distribution:"#f4b740"
 function renderStages(){
  var s=DATA&&DATA.stages;if(!s)return;
  var m=s.macro||{},c=s.crypto||{};
- var hm=document.getElementById("heroMacro");
- hm.textContent=t("stage_"+m.stage_key);hm.className="s-"+m.stage_key;
- text("heroMacroMeta",t("liq_"+m.liquidity)+" · "+t("stress_"+m.stress));
+ var cs=DATA.cycle_state||{};
+ var hcp=document.getElementById("heroCyclePhase");
+ if(hcp){
+  hcp.textContent=t("cycle_phase_"+(cs.phase_id||1));
+  text("heroCycleMeta",cs.cycle_id?t("cyclePhaseMeta",{cycle:cs.cycle_id,status:t("status_"+(cs.status||"unconfirmed")),dd:fmtPct(Math.abs(cs.drawdown_pct),1)}):"—");
+ }
+ document.querySelectorAll(".wheel-group").forEach(function(g){g.classList.remove("wheel-current")});
+ var wg=document.getElementById("wheelPhase"+(cs.phase_id||1));if(wg)wg.classList.add("wheel-current");
+ text("wheelCenterTop",cs.cycle_id||"");
+ text("wheelCenterMid",t("cycle_phase_"+(cs.phase_id||1)));
+ text("wheelCenterSub",t("status_"+(cs.status||"unconfirmed")));
  var hc=document.getElementById("heroCrypto");
  hc.textContent=t("phase_"+c.phase_key);hc.className="p-"+c.phase_key;
  text("heroCryptoMeta",t("conf_"+c.confidence)+" · "+t("weeksShort",{n:c.weeks_in_stage}));
  var clock=s.cycle_clock||{};
- text("clockDays",clock.days_since==null?"—":t("dayN",{n:clock.days_since}));
- text("clockPct",clock.pct_of_4y==null?"":t("of4y",{pct:clock.pct_of_4y}));
+ text("clockDays",clock.days_until==null?"—":t("daysUntil",{n:clock.days_until}));
+ text("clockPct",clock.pct_of_4y==null?"":t("pctElapsed",{pct:clock.pct_of_4y}));
  var mt=document.getElementById("macroStageTitle");mt.textContent=t("stage_"+m.stage_key);mt.className="stage-title s-"+m.stage_key;
  text("macroStageSub",t("macroSub",{since:fmtDate(m.since),weeks:m.weeks_in_stage,liq:t("liq_"+m.liquidity),stress:t("stress_"+m.stress)}));
  text("macroConfidence",t("conf_"+m.confidence));
