@@ -266,6 +266,20 @@ def label_cycle(
         evidence = list(evidence) + _capital_evidence(
             phase_end, stablecoin, etf_flow, phase_start
         )
+        alternatives = [
+            f"顶部窗口可改为 {TOP_WINDOW_DAYS}±30 日",
+            f"底部窗口可改为 {BOTTOM_WINDOW_DAYS} 或 90 日",
+        ]
+        if (
+            phase_id <= 3
+            and stats["max_drawdown_pct"] is not None
+            and stats["max_drawdown_pct"] <= -40.0
+        ):
+            confidence = "低"
+            evidence.append(
+                f"区间内最大回撤 {stats['max_drawdown_pct']}%，包含失败突破或二次探底"
+            )
+            alternatives.append("可将本阶段延长至下一次持续突破，失败突破不单独视为扩张确认")
         labels.append(
             {
                 "cycle_id": cycle_id,
@@ -279,10 +293,7 @@ def label_cycle(
                 "transition_days": TRANSITION_DAYS,
                 "status": status,
                 "evidence": evidence,
-                "alternative_labels": [
-                    f"顶部窗口可改为 {TOP_WINDOW_DAYS}±30 日",
-                    f"底部窗口可改为 {BOTTOM_WINDOW_DAYS} 或 90 日",
-                ],
+                "alternative_labels": alternatives,
                 "limitations": [
                     "阶段边界是候选规则，不是自然规律",
                     "缺少长期持有者、杠杆与完整链上结构数据",

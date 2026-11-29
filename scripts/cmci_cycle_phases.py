@@ -76,6 +76,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("## 使用限制")
     lines.append("")
     lines.append("- 顶部/底部窗口是候选规则；替代窗口见 JSON 的 `alternative_labels`。")
+    lines.append("- 阶段 1–3 内若最大回撤 ≤ -40%，边界置信度降为“低”，视为包含失败突破或二次探底，应结合替代划分使用。")
     lines.append("- 2015 年以前不在样本内；C1 的“上一轮周期高点”使用公开记录的 2013-12 高点。")
     lines.append("- 当前周期未达到 70% 回撤阈值，阶段 5 标记为未确认，不构成底部判断。")
     lines.append("- DefiLlama 稳定币历史在 2020 年前明显低估（USDT 自身即远低于公开记录），因此 2020 年前的阶段不引用稳定币资金证据。")
