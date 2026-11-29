@@ -12,16 +12,18 @@ API Key：`~/.config/cmci/fred.env`（权限 600，不进入仓库）
 | D1 | FRED/ALFRED 宏观数据（10 项） | 已接入（月度 vintage 快照） |
 | D2 | BTC/ETH 日线行情 | 已接入并完成双源比较（Binance 主序列；Yahoo 延伸与交叉核对） |
 | D3 | BTC 链上与供给 | 已接入（Blockchain.com 链上 + Coin Metrics 协议发行量） |
-| D4 | 稳定币供应 | 已接入（DefiLlama 总供应 + USDT/USDC/DAI/USDe 单币） |
-| D5 | 美国现货 BTC ETF 资金流与 AUM | 已接入（TFTC，CC BY 4.0） |
-| D6 | 数据集、回放、审计 | 已完成（`CMCI-CORE-2015` v4，已封存） |
+| D4 | 稳定币供应 | 已接入（DefiLlama 总供应 + USDT/USDC/DAI/USDe/FDUSD 单币；完成分链评估） |
+| D5 | 美国现货 BTC ETF 资金流与 AUM | 已接入汇总与 13 只基金逐只净流入（TFTC，CC BY 4.0） |
+| D6 | 数据集、回放、审计 | 已完成（`CMCI-CORE-2015` v5，已封存；全区间 147 个时点回放） |
 
 执行命令：
 
 ```bash
 python scripts/cmci_first_batch.py --batches d2b,d4b
 python scripts/cmci_first_batch.py --batches d3b
+python scripts/cmci_first_batch.py --batches d4b,d5
 python scripts/cmci_build_core.py --new-version
+python scripts/cmci_replay_range.py
 python scripts/cmci_btc_cycles.py
 python scripts/cmci_relationships.py
 ```
@@ -55,9 +57,11 @@ python scripts/cmci_relationships.py
 | STABLECOIN_USDT_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama 单币 |
 | STABLECOIN_USDC_SUPPLY | 2018-09-11 | 2026-11-28 | 3,001 | DefiLlama 单币 |
 | STABLECOIN_DAI_SUPPLY | 2019-11-19 | 2026-11-28 | 2,567 | DefiLlama 单币 |
-| STABLECOIN_USDE_SUPPLY | 2025-05-15 | 2026-11-28 | 563 | DefiLlama 单币，历史短 |
+| STABLECOIN_USDE_SUPPLY | 2023-12-11 | 2026-11-29 | 1,085 | DefiLlama 单币（Ethena） |
+| STABLECOIN_FDUSD_SUPPLY | 2023-05-27 | 2026-11-29 | 1,283 | DefiLlama 单币 |
 | BTC_SPOT_ETF_NET_FLOW | 2024-01-11 | 2026-11-25 | 738 | TFTC |
 | BTC_SPOT_ETF_AUM | 2025-05-06 | 2026-11-25 | 393 | TFTC 仅近期提供 AUM |
+| BTC_ETF_FLOW_*（13 只） | 2024-01-11 | 2026-11-27 | 7,993 | TFTC 逐只净流入；DEFI 仅 16 日、MSBT 163 日 |
 | BTC_USDT_CLOSE_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 日线收盘 |
 | BTC_USDT_VOLUME_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 单场所成交量 |
 | BTC_USDT_TRADES_BINANCE | 2017-08-17 | 2026-11-28 | 3,391 | Binance 成交笔数 |
@@ -100,6 +104,15 @@ DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circu
 
 结论：本轮不把 131 条链拆成 131 个核心指标。核心数据集保留稳定币总量与单币总量；逐链拆分只在明确研究假设（如 Tron vs Ethereum 的结构差异）时按需提取，并单独处理桥接口径。该评估不产生新的估算数据。
 
+### D5 单只 ETF 数据
+
+来源调查报告见 `docs/cmci-etf-sources.md`。
+
+- 采用 TFTC 公开 JSON（CC BY 4.0）：总净流入、总 AUM、逐只净流入。总净流入与总 AUM 覆盖 2024-01-11 至 2026-11-27，共 739 个交易日。
+- 已入库 13 只基金的逐只净流入，共 7,993 条；其中 10 只覆盖 723 日，BTC Mini 自 2024-07-31，MSBT 自 2026-04-08，DEFI 仅 16 日。
+- 723 个有逐只明细的交易日中，逐只净流入之和与总净流入差异为 0（阈值 $1）。
+- 逐只 AUM、份额与成交量在免费公开来源中不可得，标记为 `unavailable`；没有按总 AUM 比例分摊，也没有补零。来源发布的零值按零值保存，来源未列出的日期保持缺失。
+
 ## 3. 治理与授权登记
 
 已登记 9 个数据源及其授权条款：
@@ -120,18 +133,38 @@ DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circu
 
 ## 4. D6 数据集与审计
 
-- 数据集：`CMCI-CORE-2015`，版本 v4，状态 `sealed`
+- 数据集：`CMCI-CORE-2015`，版本 v5，状态 `sealed`
 - 分区：
   - `training`：2015-01-01 – 2019-09-30
   - `identification`：2020-01-01 – 2022-09-30
   - `validation`：2023-01-01 – 2026-11-28
   - 相邻分区隔离期 90 天
-- 分区哈希：`06ec0510…dcadf0`
-- 回放时点：2018-06-01（23,393 行）、2021-06-01（55,222 行）、2024-06-01（88,564 行），均按 `available_time` 还原
-- 质量审计：44 项检查、0 违规（84 条警告来自缺失发布时间与超期旧版本，属预期）
-- 前视审计：515 项检查、0 违规（512 条警告为历史 `superseded` 版本回放哈希漂移，不涉及活跃版本）
+- 分区哈希：`6b0f1712…fb378`
+- 重点回放：2018-06-01（23,393 行）、2021-06-01（55,222 行）、2024-06-01（90,066 行），均按 `available_time` 还原
+- 全区间回放：2015-01-01 至 2026-11-29，148 个时点（月末 + 关键窗口），行数 0–129,428；2015-01-01 当日尚无满足可得时间的观测，2015-01-31 起有数据。最后一个时点体现 T+1 可得性，数据集成员边界仍为 2026-11-28。
+- 质量审计：58 项检查、0 违规（112 条警告来自缺失发布时间与超期旧版本，属预期）
+- 前视审计：665 项检查、0 违规（551 条警告为历史 `superseded` 版本回放哈希漂移，不涉及活跃版本）
 
-注：v1 未包含 L1，v2 为 Yahoo 行情版本，v3 为 D2–D5 首批完整版本，均已标记为 `superseded`；v4 加入 D3 协议发行量、出块数与手续费，为当前有效版本。
+注：v1 未包含 L1，v2 为 Yahoo 行情版本，v3 为 D2–D5 首批完整版本，v4 加入 D3 协议发行量，均已标记为 `superseded`；v5 加入 FDUSD、修正 Ethena USDe 来源、加入 13 只 ETF 逐只净流入，为当前有效版本。
+
+关键窗口抽查（按 `available_time` 还原）：
+
+| 时点 | 行数 | 尚无数据的成员 |
+|---|---|---|
+| 2015-01-31 | 500 | 55 |
+| 2015-12-31 | 6,172 | 53 |
+| 2017-12-31 | 19,470 | 44 |
+| 2018-12-31 | 29,050 | 43 |
+| 2020-03-12 | 41,538 | 30 |
+| 2021-12-31 | 61,787 | 30 |
+| 2022-12-31 | 71,973 | 30 |
+| 2023-12-31 | 83,774 | 15 |
+| 2024-01-11 | 84,095 | 15 |
+| 2024-04-21 | 88,269 | 4 |
+| 2026-11-28 | 129,392 | 0 |
+| 2026-11-29 | 129,428 | 0 |
+
+“尚无数据的成员”主要是尚未开始的历史序列（如 2024 年才出现的 ETF、2023 年才有历史的 FDUSD），不是缺失或回填错误。
 
 ## 5. 已知限制
 
@@ -142,9 +175,11 @@ DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circu
 5. ETF AUM 从 2025-05 才有完整数据；ETF 净流入从 2024-01-11 开始，属于结构性新变量，不能向前补零。
 6. Blockchain.com 图表没有官方发布时间，采用保守 T+1 可得时间，精度为日期级。
 7. 稳定币供应是存量，变化不等同于交易所资金流入；单币供应为多链合计，无法拆分到具体链或地址。
-8. USDe 的 DefiLlama 历史仅从 2025-05 起，样本不足以做独立识别。
+8. USDe 的 DefiLlama 历史自 2023-12-11 起（Ethena USDe，id 146）。此前按大写符号匹配曾误取 XBANKING USDE，现已修正；FDUSD 自 2023-05-27 起，二者均为单币口径。
 9. L3 注意力、ETH 使用、Dominance、市场广度尚未接入，不阻塞首批核心数据集。
 10. BTC 发行量为日频协议聚合，未保存逐区块原始记录；2024-04-19 存在 2 个区块的日界差异，已在 `docs/cmci-btc-issuance.md` 记录。Coin Metrics 社区数据仅限内部研究，不可再发布。
+11. 单只 ETF 只有净流入，逐只 AUM、份额与成交量不可得；DEFI 仅 16 个交易日、MSBT 163 个交易日，不能独立分析。
+12. 稳定币与 ETF 的最新观测可到 2026-11-29，但核心数据集时间边界固定为 2026-11-28，边界外数据不进入数据集。
 
 ## 6. 稳定币数据源评估（The Block / DefiLlama）
 
@@ -154,7 +189,7 @@ DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circu
 
 ## 7. 下一步
 
-1. 在 v3 上完成“共同驱动 / 资本竞争”的正式检验；需要补充股票等传统风险资产数据，不能仅凭价格相关性推断资金迁移。
+1. 在 v5 上完成“共同驱动 / 资本竞争”的正式检验；需要补充股票等传统风险资产数据，不能仅凭价格相关性推断资金迁移。
 2. 补齐 L4 的稳定币链上流向与交易所净流入，替代存量与价格代理。
 3. 将 L3 注意力与市场广度纳入后续批次。
 4. 安排独立人员复核（D6 的独立审计项尚未完成，目前为自动审计）。
