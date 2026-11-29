@@ -21,8 +21,9 @@ def main() -> int:
     parser.add_argument("--db", default=str(ROOT / "data" / "cmci" / "cmci.db"))
     parser.add_argument(
         "--batches",
-        default="d2,d3,d4,d5,derived",
-        help="comma separated: d1,d2,d2b,d3,d4,d4b,d5,derived (d2b = Binance, d4b = per-coin stablecoins)",
+        default="d2,d3,d3b,d4,d5,derived",
+        help="comma separated: d1,d2,d2b,d3,d3b,d4,d4b,d5,derived "
+        "(d2b = Binance, d3b = Coin Metrics protocol issuance, d4b = per-coin stablecoins)",
     )
     parser.add_argument("--fred-key", default=os.environ.get("FRED_API_KEY", ""))
     parser.add_argument("--fred-sampling", default="month_end", choices=["month_end", "all"])
@@ -57,6 +58,8 @@ def main() -> int:
         report["D2-Binance"] = service.run_d2_binance().__dict__
     if "d3" in selected:
         report["D3"] = service.run_d3_blockchain().__dict__
+    if "d3b" in selected:
+        report["D3b"] = service.run_d3_coinmetrics().__dict__
     if "d4" in selected:
         report["D4"] = service.run_d4_stablecoins().__dict__
     if "d4b" in selected:

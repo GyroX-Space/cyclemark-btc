@@ -15,6 +15,7 @@ MIGRATIONS: tuple[tuple[int, str, str], ...] = (
     (4, "schema_v4.sql", "P0-4 historical replay"),
     (5, "schema_v5.sql", "P0-5 quality and audit"),
     (6, "schema_v6.sql", "first batch provenance, indicator governance, licenses"),
+    (7, "schema_v7.sql", "BTC halving events for protocol issuance verification"),
 )
 
 

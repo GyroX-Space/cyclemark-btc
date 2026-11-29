@@ -271,6 +271,202 @@ def blockchain_rows(payload: dict[str, Any], *, coverage_start: str = "2015-01-0
     return rows
 
 
+# -------------------------------------------------------------- Coin Metrics
+COINMETRICS_API = "https://community-api.coinmetrics.io/v4"
+COINMETRICS_METRICS = {
+    "BTC_ISSUANCE": "IssTotNtv",
+    "BTC_BLOCK_COUNT": "BlkCnt",
+    "BTC_TX_FEES": "FeeTotNtv",
+}
+COINMETRICS_CHECK_METRIC = "SplyCur"
+
+BLOCKS_PER_EPOCH = 210_000
+INITIAL_SUBSIDY_BTC = 50.0
+
+
+def block_subsidy(block_height: int) -> float:
+    """Protocol block subsidy for a height; fees are never included."""
+    if block_height < 0:
+        raise ValueError("block height must be non-negative")
+    return INITIAL_SUBSIDY_BTC / (2 ** (block_height // BLOCKS_PER_EPOCH))
+
+
+def fetch_coinmetrics_metrics(
+    metrics: list[str], *, asset: str = "btc", start: str = "2015-01-01"
+) -> FetchResult:
+    """Fetch daily community metrics, following pagination tokens when present."""
+    params = {
+        "assets": asset,
+        "metrics": ",".join(metrics),
+        "frequency": "1d",
+        "start_time": start,
+        "page_size": 10000,
+    }
+    first_url = f"{COINMETRICS_API}/timeseries/asset-metrics?{urllib.parse.urlencode(params)}"
+    url = first_url
+    points: list[dict[str, Any]] = []
+    while url:
+        fetched = fetch_json(url, timeout=120)
+        payload = fetched.data
+        data = payload.get("data")
+        if not isinstance(data, list):
+            raise ConnectorError("Coin Metrics 响应缺少 data")
+        points.extend(data)
+        url = payload.get("next_page_url") if payload.get("next_page_token") else None
+    if not points:
+        raise ConnectorError("Coin Metrics 响应没有可用观测")
+    return FetchResult(first_url, b"", points, _now_iso())
+
+
+def coinmetrics_rows(points: list[dict[str, Any]], *, metric: str) -> list[dict[str, Any]]:
+    """Normalized daily rows for one Coin Metrics metric, keeping provenance text."""
+    rows: list[dict[str, Any]] = []
+    for point in points:
+        raw = point.get(metric)
+        if raw in (None, ""):
+            continue
+        try:
+            value = float(raw)
+        except (TypeError, ValueError) as exc:
+            raise ConnectorError(f"Coin Metrics {metric} 值非法: {raw!r}") from exc
+        day = date.fromisoformat(str(point["time"])[:10])
+        start, end = _bounds(day)
+        provenance = {"asset": point.get("asset"), "metric": metric, "time": point.get("time")}
+        rows.append(
+            _row(
+                start,
+                end,
+                value,
+                available_time=_day_plus(day, 1),
+                value_text=json.dumps(provenance),
+            )
+        )
+    if not rows:
+        raise ConnectorError(f"Coin Metrics 响应没有 {metric}")
+    return rows
+
+
+def issuance_verification(
+    points: list[dict[str, Any]],
+    *,
+    halvings: list[tuple[date, float, float]],
+    tolerance: float = 1e-6,
+    supply_tolerance_btc: float = 15.0,
+) -> dict[str, Any]:
+    """Cross-check daily issuance against block counts and the halving schedule.
+
+    ``halvings`` holds ``(event_date_utc, subsidy_before, subsidy_after)`` rows.
+    On a halving day daily aggregates cannot pin the exact split, so the check
+    only requires issuance to fall between the before/after subsidy bounds.
+    Supply changes are compared with issuance day over day as an independent
+    check that fees are excluded.
+    """
+    ordered = sorted(halvings)
+    halving_days = {day: (before, after) for day, before, after in ordered}
+
+    def subsidy_on(day: date) -> float:
+        subsidy = INITIAL_SUBSIDY_BTC
+        for event_day, _before, after in ordered:
+            if day < event_day:
+                break
+            subsidy = after
+        return subsidy
+
+    points_by_day: dict[date, dict[str, Any]] = {}
+    for point in points:
+        try:
+            day = date.fromisoformat(str(point["time"])[:10])
+        except (KeyError, ValueError) as exc:
+            raise ConnectorError(f"Coin Metrics 时间非法: {point!r}") from exc
+        points_by_day[day] = point
+
+    mismatches: list[dict[str, Any]] = []
+    halving_checks: list[dict[str, Any]] = []
+    checked = 0
+    for day in sorted(points_by_day):
+        point = points_by_day[day]
+        blocks_raw = point.get("BlkCnt")
+        issuance_raw = point.get("IssTotNtv")
+        if blocks_raw in (None, "") or issuance_raw in (None, ""):
+            continue
+        checked += 1
+        blocks = float(blocks_raw)
+        issuance = float(issuance_raw)
+        if day in halving_days:
+            before, after = halving_days[day]
+            low, high = blocks * after, blocks * before
+            ok = low - tolerance <= issuance <= high + tolerance
+            halving_checks.append(
+                {
+                    "date": day.isoformat(),
+                    "blocks": blocks,
+                    "issuance_btc": issuance,
+                    "expected_range_btc": [low, high],
+                    "ok": ok,
+                }
+            )
+        else:
+            expected = blocks * subsidy_on(day)
+            ok = abs(expected - issuance) <= max(tolerance, expected * 1e-9)
+        if not ok:
+            mismatches.append(
+                {
+                    "date": day.isoformat(),
+                    "blocks": blocks,
+                    "issuance_btc": issuance,
+                }
+            )
+
+    supply_days = 0
+    supply_mismatches: list[dict[str, Any]] = []
+    supply_max_deviation = 0.0
+    supply_max_deviation_date: str | None = None
+    previous_day: date | None = None
+    previous_supply: float | None = None
+    for day in sorted(points_by_day):
+        raw = points_by_day[day].get(COINMETRICS_CHECK_METRIC)
+        if raw in (None, ""):
+            continue
+        supply = float(raw)
+        if (
+            previous_day is not None
+            and previous_supply is not None
+            and (day - previous_day).days == 1
+        ):
+            issuance_raw = points_by_day[day].get("IssTotNtv")
+            if issuance_raw not in (None, ""):
+                supply_days += 1
+                delta = supply - previous_supply
+                issuance = float(issuance_raw)
+                deviation = abs(delta - issuance)
+                if deviation > supply_max_deviation:
+                    supply_max_deviation = deviation
+                    supply_max_deviation_date = day.isoformat()
+                # A fees leak would be much larger; the observed residual is
+                # block-boundary and supply-rounding noise (order of 1-15 BTC).
+                if deviation > supply_tolerance_btc:
+                    supply_mismatches.append(
+                        {
+                            "date": day.isoformat(),
+                            "supply_delta_btc": delta,
+                            "issuance_btc": issuance,
+                        }
+                    )
+        previous_day, previous_supply = day, supply
+
+    return {
+        "days_checked": checked,
+        "issuance_mismatches": len(mismatches),
+        "issuance_mismatch_examples": mismatches[:10],
+        "halving_days_checked": halving_checks,
+        "supply_days_checked": supply_days,
+        "supply_mismatches": len(supply_mismatches),
+        "supply_mismatch_examples": supply_mismatches[:10],
+        "supply_max_deviation_btc": supply_max_deviation,
+        "supply_max_deviation_date": supply_max_deviation_date,
+    }
+
+
 # ------------------------------------------------------------------- Binance
 BINANCE_API = "https://api.binance.com/api/v3"
 

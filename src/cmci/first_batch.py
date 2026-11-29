@@ -27,6 +27,26 @@ L5_PARTITION_POLICY = (
 )
 L5_PARTITION_SCOPE = "market outcome observations used for model input or validation"
 
+# Observed halvings. Subsidy values follow the protocol; heights and times are
+# verified against the source block records.
+BTC_HALVINGS: tuple[dict[str, Any], ...] = (
+    {"halving_number": 1, "block_height": 210000, "block_time_utc": "2012-11-28T15:24:38Z",
+     "subsidy_before": 50.0, "subsidy_after": 25.0},
+    {"halving_number": 2, "block_height": 420000, "block_time_utc": "2016-07-09T16:46:13Z",
+     "subsidy_before": 25.0, "subsidy_after": 12.5},
+    {"halving_number": 3, "block_height": 630000, "block_time_utc": "2020-05-11T19:23:48Z",
+     "subsidy_before": 12.5, "subsidy_after": 6.25},
+    {"halving_number": 4, "block_height": 840000, "block_time_utc": "2024-04-20T00:09:27Z",
+     "subsidy_before": 6.25, "subsidy_after": 3.125},
+)
+
+# The next halving height is fixed by protocol; its calendar date is only an
+# estimate and must never be treated as an observed event.
+BTC_SCHEDULED_HALVINGS: tuple[dict[str, Any], ...] = (
+    {"halving_number": 5, "block_height": 1050000, "event_date_utc": "2028-04-20",
+     "subsidy_before": 3.125, "subsidy_after": 1.5625},
+)
+
 
 @dataclass(frozen=True, slots=True)
 class IndicatorSpec:
@@ -120,8 +140,19 @@ _INDICATORS: list[IndicatorSpec] = [
                   "Total coins in circulation from Blockchain.com.", "A", "network-wide BTC supply", False,
                   "internal_research", "full_target_coverage", TARGET_START),
     IndicatorSpec("BTC_ISSUANCE", "BTC 新增发行量", Layer.L2, "btc_supply", "BTC", "daily", "numeric",
-                  "Daily change in circulating supply, derived within CMCI.", "A", "derived from BTC_CIRCULATING_SUPPLY",
-                  False, "internal_research", "full_target_coverage", TARGET_START, update_method=UpdateMethod.MANUAL),
+                  "Daily protocol issuance: block subsidies summed by UTC day from Coin Metrics "
+                  "IssTotNtv; transaction fees are excluded.",
+                  "A", "protocol block subsidy, all miners, excludes transaction fees", False,
+                  "internal_research", "full_target_coverage", TARGET_START),
+    IndicatorSpec("BTC_BLOCK_COUNT", "BTC 出块数量", Layer.L2, "btc_supply", "blocks", "daily", "numeric",
+                  "Blocks mined per UTC day from Coin Metrics BlkCnt; evidence for issuance checks.",
+                  "A", "protocol block count", False, "internal_research", "full_target_coverage",
+                  TARGET_START),
+    IndicatorSpec("BTC_TX_FEES", "BTC 链上手续费", Layer.L2, "btc_network", "BTC", "daily", "numeric",
+                  "Transaction fees paid to miners in BTC from Coin Metrics FeeTotNtv; recorded "
+                  "separately and never added to issuance.",
+                  "A", "all on-chain transaction fees, excludes block subsidy", False,
+                  "internal_research", "full_target_coverage", TARGET_START),
     IndicatorSpec("BTC_HASHRATE", "全网算力", Layer.L2, "btc_network", "hashes/s", "daily", "numeric",
                   "Network hash rate from Blockchain.com.", "A", "network-wide hash rate", False,
                   "internal_research", "full_target_coverage", TARGET_START),
@@ -278,6 +309,15 @@ SOURCE_SPECS: dict[str, dict[str, Any]] = {
                     historical_coverage="BTCUSDT/ETHUSDT from 2017-08-17",
                     revision_support=False, reliability_grade="A",
                     notes="Single-venue spot klines; volume and trades are venue-specific."),
+    "COINMETRICS": dict(source_name="Coin Metrics Community API", provider="Coin Metrics",
+                        source_type="api", base_url="https://community-api.coinmetrics.io/v4",
+                        access_method="public community REST API; no key for community metrics",
+                        auth_type=None, license_type="Coin Metrics community data terms",
+                        update_frequency="daily",
+                        historical_coverage="BTC daily metrics from 2010; community tier",
+                        revision_support=True, reliability_grade="A",
+                        notes="Community tier exposes IssTotNtv, BlkCnt, FeeTotNtv and SplyCur; "
+                              "no redistribution. Issuance is subsidy only; fees are separate."),
     "DERIVED": dict(source_name="CMCI Derived Series", provider="CMCI",
                     source_type="manual", base_url=None,
                     access_method="computed inside CMCI", auth_type=None,
@@ -311,6 +351,10 @@ LICENSE_SPECS: dict[str, dict[str, Any]] = {
                     redistribution_allowed=False, attribution_required=True,
                     local_retention_allowed=True,
                     terms_url="https://www.binance.com/en/terms"),
+    "COINMETRICS": dict(internal_research_allowed=True, commercial_use_allowed=False,
+                        redistribution_allowed=False, attribution_required=True,
+                        local_retention_allowed=True,
+                        terms_url="https://coinmetrics.io/community-data/"),
     "DERIVED": dict(internal_research_allowed=True, commercial_use_allowed=False,
                     redistribution_allowed=False, attribution_required=False,
                     local_retention_allowed=True, terms_url=None),
@@ -407,34 +451,87 @@ class FirstBatchService:
             )
 
     def _seed_halvings(self) -> None:
-        halvings = [
-            ("2012-11-28T15:24:38Z", 210000),
-            ("2016-07-09T16:46:13Z", 420000),
-            ("2020-05-11T19:23:48Z", 630000),
-            ("2024-04-20T00:09:27Z", 840000),
+        from .timeutils import utc_now_iso
+
+        now = utc_now_iso()
+        events = [
+            *[
+                {
+                    "halving_number": item["halving_number"],
+                    "block_height": item["block_height"],
+                    "block_time_utc": item["block_time_utc"],
+                    "event_date_utc": item["block_time_utc"][:10],
+                    "subsidy_before": item["subsidy_before"],
+                    "subsidy_after": item["subsidy_after"],
+                    "verification_status": "verified",
+                    "known_future_event": 0,
+                    "effective_time": item["block_time_utc"],
+                    "notes": "Observed halving; height and block time verified.",
+                }
+                for item in BTC_HALVINGS
+            ],
+            *[
+                {
+                    "halving_number": item["halving_number"],
+                    "block_height": item["block_height"],
+                    "block_time_utc": None,
+                    "event_date_utc": item["event_date_utc"],
+                    "subsidy_before": item["subsidy_before"],
+                    "subsidy_after": item["subsidy_after"],
+                    "verification_status": "protocol_scheduled",
+                    "known_future_event": 1,
+                    "effective_time": f"{item['event_date_utc']}T00:00:00Z",
+                    "notes": "Protocol-scheduled block height; calendar date is an estimate.",
+                }
+                for item in BTC_SCHEDULED_HALVINGS
+            ],
         ]
-        for event_time, height in halvings:
+        for event in events:
+            height = event["block_height"]
             event_id = f"evt_halving_{height}"
-            if self.conn.execute(
+            if not self.conn.execute(
                 "SELECT 1 FROM known_future_events WHERE event_id = ?", (event_id,)
             ).fetchone():
+                with self.conn:
+                    self.conn.execute(
+                        "INSERT INTO known_future_events (event_id, event_type, event_name, "
+                        "event_known_time_utc, event_effective_time_utc, event_source, "
+                        "known_future_event, notes, created_at_utc) "
+                        "VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
+                        (
+                            event_id,
+                            "btc_halving",
+                            f"BTC halving at block {height}",
+                            "2009-01-03T00:00:00Z",
+                            event["effective_time"],
+                            "bitcoin_protocol",
+                            event["notes"],
+                            now,
+                        ),
+                    )
+            if self.conn.execute(
+                "SELECT 1 FROM btc_halving_events WHERE halving_number = ?",
+                (event["halving_number"],),
+            ).fetchone():
                 continue
-            from .timeutils import utc_now_iso
-
             with self.conn:
                 self.conn.execute(
-                    "INSERT INTO known_future_events (event_id, event_type, event_name, "
-                    "event_known_time_utc, event_effective_time_utc, event_source, "
-                    "known_future_event, notes, created_at_utc) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)",
+                    "INSERT INTO btc_halving_events (halving_number, block_height, block_time_utc, "
+                    "event_date_utc, subsidy_before_btc, subsidy_after_btc, source, "
+                    "verification_status, known_future_event, notes, created_at_utc) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
-                        event_id,
-                        "btc_halving",
-                        f"BTC halving at block {height}",
-                        "2009-01-03T00:00:00Z",
-                        event_time,
+                        event["halving_number"],
+                        height,
+                        event["block_time_utc"],
+                        event["event_date_utc"],
+                        event["subsidy_before"],
+                        event["subsidy_after"],
                         "bitcoin_protocol",
-                        "Protocol-scheduled supply event; known in advance.",
-                        utc_now_iso(),
+                        event["verification_status"],
+                        event["known_future_event"],
+                        event["notes"],
+                        now,
                     ),
                 )
 
@@ -580,6 +677,42 @@ class FirstBatchService:
                 report.skipped.append(f"{code}: {exc}")
         return report
 
+    def run_d3_coinmetrics(self) -> BatchReport:
+        """Protocol issuance, block count and fees, plus the subsidy cross-check."""
+        report = BatchReport("D3-CoinMetrics")
+        try:
+            metrics = [
+                *connectors.COINMETRICS_METRICS.values(),
+                connectors.COINMETRICS_CHECK_METRIC,
+            ]
+            fetched = connectors.fetch_coinmetrics_metrics(metrics)
+            for code, metric in connectors.COINMETRICS_METRICS.items():
+                rows = connectors.coinmetrics_rows(fetched.data, metric=metric)
+                result = self._ingest(code, "COINMETRICS", rows, batch=f"D3-{code}-coinmetrics")
+                report.results.append(
+                    {
+                        "indicator": code,
+                        "rows": result.records_inserted,
+                        "metric": metric,
+                        "source": "Coin Metrics",
+                    }
+                )
+            verification = connectors.issuance_verification(
+                fetched.data,
+                halvings=[
+                    (
+                        date.fromisoformat(item["block_time_utc"][:10]),
+                        item["subsidy_before"],
+                        item["subsidy_after"],
+                    )
+                    for item in BTC_HALVINGS
+                ],
+            )
+            report.results.append({"check": "protocol_issuance", **verification})
+        except Exception as exc:  # noqa: BLE001
+            report.skipped.append(f"coinmetrics: {exc}")
+        return report
+
     def run_d4_stablecoins(self) -> BatchReport:
         report = BatchReport("D4")
         try:
@@ -660,17 +793,6 @@ class FirstBatchService:
                 report.results.append({"indicator": code, "rows": result.records_inserted})
         except Exception as exc:  # noqa: BLE001
             report.skipped.append(f"derived: {exc}")
-
-        try:
-            supply = self._base_rows("BTC_CIRCULATING_SUPPLY")
-            if supply:
-                rows = connectors.diff_rows(supply, name="BTC_ISSUANCE")
-                result = self._ingest("BTC_ISSUANCE", "DERIVED", rows, batch="derived-BTC_ISSUANCE")
-                report.results.append(
-                    {"indicator": "BTC_ISSUANCE", "rows": result.records_inserted}
-                )
-        except Exception as exc:  # noqa: BLE001
-            report.skipped.append(f"issuance: {exc}")
         return report
 
     def _base_rows(self, code: str) -> list[dict[str, Any]]:

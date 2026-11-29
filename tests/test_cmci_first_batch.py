@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date
 
 import pytest
 
@@ -104,6 +105,101 @@ def test_blockchain_rows_collapse_to_one_value_per_day():
     assert rows[0]["value"] == 2.0
     assert rows[0]["available_time"] == "2015-01-02T23:59:59Z"
     assert rows[1]["value"] == 3.0
+
+
+def test_block_subsidy_follows_halving_heights():
+    assert connectors.block_subsidy(0) == 50.0
+    assert connectors.block_subsidy(209_999) == 50.0
+    assert connectors.block_subsidy(210_000) == 25.0
+    assert connectors.block_subsidy(839_999) == 6.25
+    assert connectors.block_subsidy(840_000) == 3.125
+    assert connectors.block_subsidy(1_050_000) == 1.5625
+
+
+def test_coinmetrics_rows_keep_metric_provenance():
+    points = [
+        {"asset": "btc", "time": "2024-04-20T00:00:00.000000000Z", "IssTotNtv": "406.25"},
+        {"asset": "btc", "time": "2024-04-21T00:00:00.000000000Z", "IssTotNtv": None},
+    ]
+    rows = connectors.coinmetrics_rows(points, metric="IssTotNtv")
+    assert len(rows) == 1
+    assert rows[0]["value"] == 406.25
+    assert rows[0]["period_start"] == "2024-04-20T00:00:00Z"
+    assert rows[0]["available_time"] == "2024-04-21T23:59:59Z"
+    assert json.loads(rows[0]["value_text"])["metric"] == "IssTotNtv"
+
+
+def test_issuance_verification_checks_blocks_supply_and_halving_day():
+    points = [
+        {"time": "2024-04-19T00:00:00Z", "BlkCnt": "145", "IssTotNtv": "906.25",
+         "SplyCur": "1000.0"},
+        {"time": "2024-04-20T00:00:00Z", "BlkCnt": "130", "IssTotNtv": "406.25",
+         "SplyCur": "1406.25"},
+        {"time": "2024-04-21T00:00:00Z", "BlkCnt": "140", "IssTotNtv": "437.5",
+         "SplyCur": "1843.75"},
+    ]
+    result = connectors.issuance_verification(
+        points,
+        halvings=[
+            (date(2016, 7, 9), 25.0, 12.5),
+            (date(2020, 5, 11), 12.5, 6.25),
+            (date(2024, 4, 20), 6.25, 3.125),
+        ],
+    )
+    assert result["days_checked"] == 3
+    assert result["issuance_mismatches"] == 0
+    assert result["supply_days_checked"] == 2
+    assert result["supply_mismatches"] == 0
+    assert result["halving_days_checked"][0]["ok"] is True
+
+
+def test_issuance_verification_flags_subsidy_mismatch():
+    points = [{"time": "2024-04-21T00:00:00Z", "BlkCnt": "140", "IssTotNtv": "500"}]
+    result = connectors.issuance_verification(
+        points,
+        halvings=[
+            (date(2016, 7, 9), 25.0, 12.5),
+            (date(2020, 5, 11), 12.5, 6.25),
+            (date(2024, 4, 20), 6.25, 3.125),
+        ],
+    )
+    assert result["issuance_mismatches"] == 1
+    assert result["issuance_mismatch_examples"][0]["date"] == "2024-04-21"
+
+
+def test_halving_event_table_marks_scheduled_future_event():
+    registry = Registry(":memory:")
+    service = FirstBatchService(registry)
+    service.ensure_registered()
+
+    rows = registry.conn.execute(
+        "SELECT halving_number, block_height, verification_status, known_future_event "
+        "FROM btc_halving_events ORDER BY halving_number"
+    ).fetchall()
+    assert len(rows) == 5
+    assert rows[3]["block_height"] == 840000
+    assert rows[3]["verification_status"] == "verified"
+    assert rows[3]["known_future_event"] == 0
+    assert rows[4]["block_height"] == 1050000
+    assert rows[4]["verification_status"] == "protocol_scheduled"
+    assert rows[4]["known_future_event"] == 1
+
+
+def test_issuance_governance_is_direct_and_fees_are_separate():
+    registry = Registry(":memory:")
+    service = FirstBatchService(registry)
+    service.ensure_registered()
+    governance = GovernanceService(registry)
+
+    issuance = governance.get_indicator_governance("BTC_ISSUANCE")
+    assert issuance.proxy_flag is False
+    assert "subsidy" in issuance.measurement_scope
+    assert "fees" in issuance.measurement_scope
+    assert governance.get_indicator_governance("BTC_TX_FEES").proxy_flag is False
+    assert (
+        governance.get_indicator_governance("BTC_BLOCK_COUNT").coverage_status
+        == "full_target_coverage"
+    )
 
 
 def test_defillama_and_tftc_rows():

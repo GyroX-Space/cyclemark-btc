@@ -11,7 +11,7 @@ API Key：`~/.config/cmci/fred.env`（权限 600，不进入仓库）
 |---|---|---|
 | D1 | FRED/ALFRED 宏观数据（10 项） | 已接入（月度 vintage 快照） |
 | D2 | BTC/ETH 日线行情 | 已接入（Binance 公共 REST；Yahoo 保留为延伸参考） |
-| D3 | BTC 链上与供给 | 已接入（Blockchain.com，日频） |
+| D3 | BTC 链上与供给 | 已接入（Blockchain.com 链上 + Coin Metrics 协议发行量） |
 | D4 | 稳定币供应 | 已接入（DefiLlama 总供应 + USDT/USDC/DAI/USDe 单币） |
 | D5 | 美国现货 BTC ETF 资金流与 AUM | 已接入（TFTC，CC BY 4.0） |
 | D6 | 数据集、回放、审计 | 已完成（`CMCI-CORE-2015` v3，已封存） |
@@ -20,6 +20,7 @@ API Key：`~/.config/cmci/fred.env`（权限 600，不进入仓库）
 
 ```bash
 python scripts/cmci_first_batch.py --batches d2b,d4b
+python scripts/cmci_first_batch.py --batches d3b
 python scripts/cmci_build_core.py --new-version
 python scripts/cmci_btc_cycles.py
 python scripts/cmci_relationships.py
@@ -40,7 +41,9 @@ python scripts/cmci_relationships.py
 | US_CPI | 2014-01-01 | 2026-10-01 | 755 | 月频，142 个 vintage |
 | US_UNEMPLOYMENT | 2014-01-01 | 2026-10-01 | 254 | 月频，142 个 vintage |
 | BTC_CIRCULATING_SUPPLY | 2015-01-01 | 2026-11-27 | 4,349 | Blockchain.com |
-| BTC_ISSUANCE | 2015-01-02 | 2026-11-27 | 4,348 | 由流通量差分 |
+| BTC_ISSUANCE | 2015-01-01 | 2026-11-28 | 4,350 | 协议区块补贴（Coin Metrics） |
+| BTC_BLOCK_COUNT | 2015-01-01 | 2026-11-28 | 4,350 | 出块数，用于发行量校验 |
+| BTC_TX_FEES | 2015-01-01 | 2026-11-28 | 4,350 | 链上手续费，单独保存 |
 | BTC_HASHRATE | 2015-01-01 | 2026-11-26 | 4,345 | Blockchain.com |
 | BTC_DIFFICULTY | 2015-01-01 | 2026-11-26 | 4,345 | Blockchain.com |
 | BTC_MINER_REVENUE | 2015-01-01 | 2026-11-26 | 4,348 | Blockchain.com |
@@ -73,12 +76,13 @@ python scripts/cmci_relationships.py
 - L5 市场观测以 Binance 公共 REST 为主：无需 API Key，BTCUSDT/ETHUSDT 自 2017-08-17 起完整覆盖，`measurement_scope` 标记为单一场内现货口径，成交量与成交笔数不代表全市场。
 - Yahoo 序列保留用于 2014-09 至 2017-08 的历史延伸和交叉核对，不作为 Binance 的替代口径；Kraken 导入器保留但本轮未使用。
 - 单币稳定币供应为 DefiLlama 链上口径（多链合计），是存量而非交易所流入；USDe 自 2025-05 才有可用历史，已在指标层标记 `partial_coverage`。D4b 首轮已入库，本轮重跑为幂等追加，新增 0 行。
+- BTC 发行量已从“流通量日差分”升级为协议口径：Coin Metrics `IssTotNtv` 按 UTC 日汇总区块补贴，手续费由 `FeeTotNtv` 单独保存，不进入发行量；`BlkCnt`、`SplyCur` 用于交叉校验，详见 `docs/cmci-btc-issuance.md`。
 - 所有历史观测都写入 `available_time`、`vintage_time`、`ingested_at`、`available_time_precision` 与 `available_time_method`。非 FRED 序列采用保守可得时间（T+1 或 T+2 日终），精度为 `date`。
 - L3 的搜索热度、ETH 网络使用，以及 BTC Dominance、市场广度仍为 `unavailable`，未用不可靠数据填充。
 
 ## 3. 治理与授权登记
 
-已登记 8 个数据源及其授权条款：
+已登记 9 个数据源及其授权条款：
 
 | 数据源 | 内部研究 | 商业使用 | 再发布 | 署名 | 本轮用途 |
 |---|---|---|---|---|---|
@@ -88,6 +92,7 @@ python scripts/cmci_relationships.py
 | TFTC | 允许 | 允许（CC BY 4.0） | 允许 | 需要 | L4 ETF |
 | Yahoo Finance | 允许 | 不允许 | 不允许 | 需要 | L5 历史延伸 |
 | Binance | 允许 | 不允许 | 不允许 | 需要 | L5 主行情 |
+| Coin Metrics | 允许 | 不允许 | 不允许 | 需要 | L2 协议发行量、出块数、手续费 |
 | Kraken | 允许 | 不允许 | 不允许 | 需要 | 已登记，本轮未使用 |
 | CMCI Derived | 允许 | 不允许 | 不允许 | 不需要 | 派生序列 |
 
@@ -119,6 +124,7 @@ python scripts/cmci_relationships.py
 7. 稳定币供应是存量，变化不等同于交易所资金流入；单币供应为多链合计，无法拆分到具体链或地址。
 8. USDe 的 DefiLlama 历史仅从 2025-05 起，样本不足以做独立识别。
 9. L3 注意力、ETH 使用、Dominance、市场广度尚未接入，不阻塞首批核心数据集。
+10. BTC 发行量为日频协议聚合，未保存逐区块原始记录；2024-04-19 存在 2 个区块的日界差异，已在 `docs/cmci-btc-issuance.md` 记录。Coin Metrics 社区数据仅限内部研究，不可再发布。
 
 ## 6. 稳定币数据源评估（The Block / DefiLlama）
 
