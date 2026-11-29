@@ -282,7 +282,7 @@ def _crypto_at(
     etf: list[SeriesPoint],
     day: date,
 ) -> dict[str, Any] | None:
-    closes = [p.value for p in prices if p.period <= day]
+    closes = [p.value for p in prices if p.period <= day and p.available <= day]
     if len(closes) < 200:
         return None
     close = closes[-1]

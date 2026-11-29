@@ -57,7 +57,7 @@ The production site keeps a single deployment and a two-product layout:
 
 | Path | Product |
 |---|---|
-| `/` | **CMCI** — primary product: current-cycle snapshot, BTC cycle chart, stablecoin and ETF overlays, cycle history and graded evidence. |
+| `/` | **CMCI** — primary product: two-level market stages (macro regime and crypto phase), current-cycle snapshot, BTC cycle chart, stablecoin and ETF overlays, cycle history and graded evidence. |
 | `/cyclemark/` | **CycleMark BTC · BFS** — secondary product: the existing daily BTC cycle dashboard, still updating and publicly accessible. |
 
 `cyclemarket.predi.org` publishes both pages through the daily step in `scripts/run_daily.sh`. The CMCI page reads `data/cmci.json`, which `scripts/cmci_export_web.py` rebuilds from the research database on the server; the browser only renders it and never computes research numbers. If the GitHub Pages mirror is enabled, its workflow publishes only the CMCI root page; secondary-product links then point to `cyclemarket.predi.org/cyclemark/`, so the dashboard stays reachable from both hosts. The dashboard keeps its original data endpoints at `/data/signals/`; moving it under `/cyclemark/` does not change its data pipeline or refresh cadence.
