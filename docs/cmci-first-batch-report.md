@@ -52,7 +52,7 @@ python scripts/cmci_relationships.py
 | BTC_NETWORK_ACTIVITY | 2015-01-01 | 2026-11-26 | 4,345 | Blockchain.com |
 | BTC_UNIQUE_ADDRESSES | 2015-01-01 | 2026-11-26 | 4,339 | 代理指标 |
 | BTC_NETWORK_USAGE | 2015-01-01 | 2026-11-26 | 4,345 | L3 代理，复用链上交易数 |
-| STABLECOIN_TOTAL_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama，USD 计价 |
+| STABLECOIN_TOTAL_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama，USD 计价；2020 年前历史明显低估 |
 | STABLECOIN_SUPPLY_CHANGE | 2017-11-30 | 2026-11-28 | 3,286 | 由总供应差分 |
 | STABLECOIN_USDT_SUPPLY | 2017-11-29 | 2026-11-28 | 3,287 | DefiLlama 单币 |
 | STABLECOIN_USDC_SUPPLY | 2018-09-11 | 2026-11-28 | 3,001 | DefiLlama 单币 |
@@ -93,6 +93,15 @@ python scripts/cmci_relationships.py
 - 错一日对照的中位数差异（BTC 1.49%、ETH 2.05%）明显大于同日差异，说明两源日界基本对齐，同日比较是正确口径。
 - 口径决定：2017-08-17 起以 Binance BTCUSDT/ETHUSDT 为主序列；2014-09-17 至 2017-08-16 仅用 Yahoo BTC 延伸，并保留“不同场所/计价口径”标记。Yahoo ETH 起点为 2017-11-09，不用其他来源补 2015–2017。
 - Kraken：完整历史 OHLCVT 仅能手动导出 CSV，无公开无密钥接口，本轮记录为 `unavailable`，未估算、未模拟。
+
+### D4 稳定币历史数据质量问题
+
+在 R1 阶段统计中发现 DefiLlama 的历史稳定币总量存在明显低估：
+
+- 2018-06-01 总供应仅 6,018 万美元，2018-12-15 为 3.82 亿美元；同期 USDT 单币也只有 6,010 万美元和 2,510 万美元，远低于公开记录。
+- 2019-12-31 USDT 回升到 31.99 亿美元，2020-06-01 为 90.87 亿美元，此后与公开记录基本一致。
+- 因此 **2020-01-01 之前的总量与单币序列只保留原始观测，不用于阶段统计、资金流结论或回测特征**；阶段标签在 2020 年前不引用稳定币证据。
+- 该问题来自上游历史覆盖不完整，不是本地聚合错误；不补数、不缩放、不插值。2020 年后的数据继续使用。
 
 ### D4 稳定币分链评估
 
@@ -180,10 +189,11 @@ DefiLlama 的 `/stablecoin/{id}` 端点提供逐链 `chainBalances`（含 `circu
 10. BTC 发行量为日频协议聚合，未保存逐区块原始记录；2024-04-19 存在 2 个区块的日界差异，已在 `docs/cmci-btc-issuance.md` 记录。Coin Metrics 社区数据仅限内部研究，不可再发布。
 11. 单只 ETF 只有净流入，逐只 AUM、份额与成交量不可得；DEFI 仅 16 个交易日、MSBT 163 个交易日，不能独立分析。
 12. 稳定币与 ETF 的最新观测可到 2026-11-29，但核心数据集时间边界固定为 2026-11-28，边界外数据不进入数据集。
+13. DefiLlama 稳定币总量与单币历史在 2020-01-01 前存在明显低估，仅保留原始观测，不用于阶段统计、资金流结论或回测特征。
 
 ## 6. 稳定币数据源评估（The Block / DefiLlama）
 
-- **DefiLlama（采用）**：`stablecoins.llama.fi` 公共 API 可直接返回总供应与单币历史，无需 Key，字段稳定，已用于 D4。官网 `defillama.com/stablecoins` 的页面与 CSV 下载受 Cloudflare 保护（直接请求返回 403），但 CSV 内容可由 API 结果本地生成，不影响入库。
+- **DefiLlama（采用，但 2020 年前历史不可用）**：`stablecoins.llama.fi` 公共 API 可直接返回总供应与单币历史，无需 Key，字段稳定，已用于 D4。其 2020 年前历史存在明显低估，只保留原始观测，不用于阶段统计或资金流结论。官网 `defillama.com/stablecoins` 的页面与 CSV 下载受 Cloudflare 保护（直接请求返回 403），但 CSV 内容可由 API 结果本地生成，不影响入库。
 - **The Block（不采用）**：`theblock.co/data/stablecoins` 页面可访问（HTTP 200），但数据以脚本内嵌图表形式提供，没有稳定的 CSV/JSON 下载端点，且抓取与再发布条款不明确。作为人工核对来源保留，不进入自动管道。
 - 结论：正式管道以 DefiLlama API 为准；若后续需要 The Block 的图表口径，仅做人工抽样比对。
 

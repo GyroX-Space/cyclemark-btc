@@ -29,6 +29,11 @@ TREND_HOLD_DAYS = 20
 TOP_WINDOW_DAYS = 60
 BOTTOM_WINDOW_DAYS = 60
 TRANSITION_DAYS = 14
+# DefiLlama's historical aggregate stablecoin series is visibly incomplete
+# before 2020 (USDT itself is reported far below public records), so capital
+# evidence is withheld for earlier phases instead of publishing misleading
+# percentage changes.
+STABLECOIN_RELIABLE_START = date(2020, 1, 1)
 
 
 def load_series(registry: Any, code: str) -> list[tuple[date, float]]:
@@ -145,10 +150,13 @@ def _capital_evidence(
     phase_start: date,
 ) -> list[str]:
     notes: list[str] = []
-    current = _value_on_or_before(stablecoin, end)
-    prior = _value_on_or_before(stablecoin, end - timedelta(days=91))
-    if current is not None and prior not in (None, 0):
-        notes.append(f"稳定币总供应 13 周变化 {(current / prior - 1.0) * 100.0:+.2f}%")
+    if end >= STABLECOIN_RELIABLE_START:
+        current = _value_on_or_before(stablecoin, end)
+        prior = _value_on_or_before(stablecoin, end - timedelta(days=91))
+        if current is not None and prior not in (None, 0):
+            notes.append(
+                f"稳定币总供应 13 周变化 {(current / prior - 1.0) * 100.0:+.2f}%"
+            )
     flows = [value for day, value in etf_flow if phase_start <= day <= end]
     if flows:
         notes.append(f"区间 ETF 净流入合计 {sum(flows) / 1e8:+.2f} 亿美元")
@@ -279,6 +287,11 @@ def label_cycle(
                     "阶段边界是候选规则，不是自然规律",
                     "缺少长期持有者、杠杆与完整链上结构数据",
                     "事后标签可使用未来信息，不能用于实时信号",
+                    *(
+                        ["DefiLlama 稳定币历史在 2020 年前明显低估，未用于本阶段资金证据"]
+                        if phase_end < STABLECOIN_RELIABLE_START
+                        else []
+                    ),
                 ],
                 "stats": stats,
             }
