@@ -21,6 +21,7 @@ from cmci.cycle_phases import (  # noqa: E402
     windows_overlap,
 )
 from cmci.registry import Registry  # noqa: E402
+from cmci.stages import build_stages  # noqa: E402
 
 PRICE_CODE = "BTC_USD_OHLCV"
 VOLUME_CODE = "BTC_VOLUME"
@@ -58,15 +59,16 @@ def render_markdown(report: dict[str, Any]) -> str:
             + (f" → {cycle['trough_day']}" if cycle.get("trough_day") else " → 底部未确认")
         )
         lines.append("")
-        lines.append("| 阶段 | 区间 | 天数 | 区间收益 | 最大回撤 | 年化波动 | 边界置信度 |")
-        lines.append("|---|---|---:|---:|---:|---:|---|")
+        lines.append("| 阶段 | 区间 | 天数 | 区间收益 | 最大回撤 | 年化波动 | 边界置信度 | 当时 L2 |")
+        lines.append("|---|---|---:|---:|---:|---:|---|---|")
         for label in cycle["phases"]:
             stats = label["stats"]
             lines.append(
                 f"| {label['phase_id']}. {label['phase_name']} | "
                 f"{label['phase_start']} → {label['phase_end']} | {stats['days']} | "
                 f"{stats['return_pct']}% | {stats['max_drawdown_pct']}% | "
-                f"{stats['annualized_vol_pct']}% | {label['boundary_confidence']} |"
+                f"{stats['annualized_vol_pct']}% | {label['boundary_confidence']} | "
+                f"{label.get('realtime_l2') or '—'} |"
             )
         lines.append("")
         for label in cycle["phases"]:
@@ -81,6 +83,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("- 当前周期未达到 70% 回撤阈值，阶段 5 标记为未确认，不构成底部判断。")
     lines.append("- DefiLlama 稳定币历史在 2020 年前明显低估（USDT 自身即远低于公开记录），因此 2020 年前的阶段不引用稳定币资金证据。")
     lines.append("- 阶段标签只用于历史分组，不得作为实时信号或同一窗口的因果证明。")
+    lines.append("- “当时 L2”是同一日期只使用可得数据的实时模型标签，与事后六阶段不一致是正常现象，两者不能互相替代。")
     lines.append("")
     return "\n".join(lines)
 
@@ -174,6 +177,25 @@ def main() -> int:
                 "phases": phases,
             }
         )
+
+    try:
+        timeline = build_stages(args.db)["timeline"]
+    except Exception as exc:  # noqa: BLE001 - labels still work without L2
+        print(f"stage timeline skipped: {exc}", file=sys.stderr)
+        timeline = []
+
+    def l2_at(day: str) -> str | None:
+        key = None
+        for item in timeline:
+            if item["date"] <= day:
+                key = item["crypto"]
+            else:
+                break
+        return key
+
+    for cycle in cycles:
+        for label in cycle["phases"]:
+            label["realtime_l2"] = l2_at(label["phase_start"])
 
     report = {
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

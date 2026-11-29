@@ -54,6 +54,10 @@ PHASE_KEYS = {
     "Distribution": "distribution",
     "Markdown": "markdown",
 }
+# DefiLlama's aggregate history before 2020 is visibly incomplete; capital-flow
+# votes and drivers are withheld before this date rather than publishing a
+# misleading confidence boost.
+STABLECOIN_RELIABLE_START = date(2020, 1, 1)
 
 MACRO_RISK = {
     "expansion": 1.0,
@@ -295,8 +299,12 @@ def _crypto_at(
     if ret90 is None:
         return None
 
-    stable_now = _as_of(stablecoins, day)
-    stable_prev = _as_of(stablecoins, day - timedelta(days=91))
+    stable_now = _as_of(stablecoins, day) if day >= STABLECOIN_RELIABLE_START else None
+    stable_prev = (
+        _as_of(stablecoins, day - timedelta(days=91))
+        if day >= STABLECOIN_RELIABLE_START
+        else None
+    )
     stable_chg = _pct_change(stable_now, stable_prev) if stable_now and stable_prev else None
 
     etf_rows = [p.value for p in etf if day - timedelta(days=91) < p.period <= day]
