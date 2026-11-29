@@ -170,6 +170,7 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 <div class="stage-pair">
 <div class="stage-row"><span class="stage-k" data-i18n="l1Label">Level 1 · Macro regime</span><span class="stage-v"><b id="heroMacro">—</b><span class="stage-meta" id="heroMacroMeta"></span></span></div>
 <div class="stage-row"><span class="stage-k" data-i18n="l2Label">Level 2 · Crypto phase</span><span class="stage-v"><b id="heroCrypto">—</b><span class="stage-meta" id="heroCryptoMeta"></span></span></div>
+<div class="stage-row"><span class="stage-k" data-i18n="cycleClockLabel">Halving clock</span><span class="stage-v"><b id="clockDays">—</b><span class="stage-meta" id="clockPct"></span></span></div>
 </div>
 <div class="snap-price"><span id="btcPrice">—</span><small>BTCUSDT</small></div>
 <div class="snap-grid">
@@ -340,6 +341,7 @@ var I18N={
   liq_easing:"Easing",liq_neutral:"Neutral",liq_tightening:"Tightening",stress_low:"low stress",stress_elevated:"elevated stress",stress_high:"high stress",
   posture_offensive:"Offensive",posture_constructive:"Constructive",posture_neutral:"Neutral",posture_cautious:"Cautious",posture_defensive:"Defensive",
   macroSub:"Since {since} · {weeks} weeks · Liquidity {liq}, {stress}",cryptoSub:"Since {since} · {weeks} weeks",provisional:" · provisional",weeksShort:"{n}w",
+  cycleClockLabel:"Halving clock",dayN:"Day {n}",of4y:"{pct}% of the 4-year window",
   implication_expansion:"Liquidity is supportive and stress is low; the macro backdrop leaves room for risk.",
   implication_late_cycle:"Liquidity is tightening while stress is still contained; late-cycle conditions favor selectivity.",
   implication_contraction:"Liquidity is tight and stress is high; capital preservation dominates.",
@@ -414,6 +416,7 @@ var I18N={
   liq_easing:"宽松",liq_neutral:"中性",liq_tightening:"收紧",stress_low:"低压力",stress_elevated:"压力偏高",stress_high:"高压力",
   posture_offensive:"进攻",posture_constructive:"偏积极",posture_neutral:"中性",posture_cautious:"偏谨慎",posture_defensive:"防守",
   macroSub:"自 {since} 起 · {weeks} 周 · 流动性{liq}，{stress}",cryptoSub:"自 {since} 起 · {weeks} 周",provisional:" · 初步",weeksShort:"{n} 周",
+  cycleClockLabel:"减半时钟",dayN:"第 {n} 天",of4y:"四年窗口的 {pct}%",
   implication_expansion:"流动性提供支撑且压力较低，宏观背景为风险资产留出空间。",
   implication_late_cycle:"流动性在收紧，但压力仍可控；周期后段更适合精选而非全面进攻。",
   implication_contraction:"流动性紧张且压力高，资本保全优先。",
@@ -809,6 +812,9 @@ function renderStages(){
  var hc=document.getElementById("heroCrypto");
  hc.textContent=t("phase_"+c.phase_key);hc.className="p-"+c.phase_key;
  text("heroCryptoMeta",t("conf_"+c.confidence)+" · "+t("weeksShort",{n:c.weeks_in_stage}));
+ var clock=s.cycle_clock||{};
+ text("clockDays",clock.days_since==null?"—":t("dayN",{n:clock.days_since}));
+ text("clockPct",clock.pct_of_4y==null?"":t("of4y",{pct:clock.pct_of_4y}));
  var mt=document.getElementById("macroStageTitle");mt.textContent=t("stage_"+m.stage_key);mt.className="stage-title s-"+m.stage_key;
  text("macroStageSub",t("macroSub",{since:fmtDate(m.since),weeks:m.weeks_in_stage,liq:t("liq_"+m.liquidity),stress:t("stress_"+m.stress)}));
  text("macroConfidence",t("conf_"+m.confidence));
