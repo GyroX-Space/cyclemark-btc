@@ -150,7 +150,8 @@ ETF_FUNDS: dict[str, str] = {
     "EZBC": "Franklin Bitcoin ETF",
     "BTCO": "Invesco Galaxy Bitcoin ETF",
     "BTC": "Grayscale Bitcoin Mini Trust",
-    "MSBT": "Morgan Stanley Bitcoin Trust",
+    "MSBT": "MSBT US spot Bitcoin ETF",
+    "DEFI": "Hashdex Bitcoin ETF",
 }
 
 _INDICATORS: list[IndicatorSpec] = [
