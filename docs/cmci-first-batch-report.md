@@ -10,7 +10,7 @@ API Key：`~/.config/cmci/fred.env`（权限 600，不进入仓库）
 | 批次 | 内容 | 状态 |
 |---|---|---|
 | D1 | FRED/ALFRED 宏观数据（10 项） | 已接入（月度 vintage 快照） |
-| D2 | BTC/ETH 日线行情 | 已接入（Binance 公共 REST；Yahoo 保留为延伸参考） |
+| D2 | BTC/ETH 日线行情 | 已接入并完成双源比较（Binance 主序列；Yahoo 延伸与交叉核对） |
 | D3 | BTC 链上与供给 | 已接入（Blockchain.com 链上 + Coin Metrics 协议发行量） |
 | D4 | 稳定币供应 | 已接入（DefiLlama 总供应 + USDT/USDC/DAI/USDe 单币） |
 | D5 | 美国现货 BTC ETF 资金流与 AUM | 已接入（TFTC，CC BY 4.0） |
@@ -79,6 +79,16 @@ python scripts/cmci_relationships.py
 - BTC 发行量已从“流通量日差分”升级为协议口径：Coin Metrics `IssTotNtv` 按 UTC 日汇总区块补贴，手续费由 `FeeTotNtv` 单独保存，不进入发行量；`BlkCnt`、`SplyCur` 用于交叉校验，详见 `docs/cmci-btc-issuance.md`。
 - 所有历史观测都写入 `available_time`、`vintage_time`、`ingested_at`、`available_time_precision` 与 `available_time_method`。非 FRED 序列采用保守可得时间（T+1 或 T+2 日终），精度为 `date`。
 - L3 的搜索热度、ETH 网络使用，以及 BTC Dominance、市场广度仍为 `unavailable`，未用不可靠数据填充。
+
+### D2 双源比较结论
+
+完整报告见 `docs/cmci-market-comparison.md`，机器可读结果见 `data/cmci/market-comparison.json`。
+
+- 重叠区间内两源均为逐日连续：BTC 2017-08-17 至 2026-11-28 共 3,391 天，ETH 2017-11-09 至 2026-11-28 共 3,307 天，双方缺失日均为 0。
+- 收盘价差异很小：BTC 同日相对差异中位数 0.09%、P95 1.20%；ETH 中位数 0.09%、P95 1.18%。差异集中在 2017 年 12 月至 2018 年 1 月，最大为 BTC 2017-12-23 的 -9.52%、ETH 同日的 -10.99%，与当时交易所价差和 USDT 溢价一致。
+- 错一日对照的中位数差异（BTC 1.49%、ETH 2.05%）明显大于同日差异，说明两源日界基本对齐，同日比较是正确口径。
+- 口径决定：2017-08-17 起以 Binance BTCUSDT/ETHUSDT 为主序列；2014-09-17 至 2017-08-16 仅用 Yahoo BTC 延伸，并保留“不同场所/计价口径”标记。Yahoo ETH 起点为 2017-11-09，不用其他来源补 2015–2017。
+- Kraken：完整历史 OHLCVT 仅能手动导出 CSV，无公开无密钥接口，本轮记录为 `unavailable`，未估算、未模拟。
 
 ## 3. 治理与授权登记
 
