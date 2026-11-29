@@ -201,6 +201,18 @@ def test_replay_respects_member_window(ctx) -> None:
     assert periods == {"2024-01-01T00:00:00Z", "2024-01-02T00:00:00Z"}
 
 
+def test_replay_can_skip_snapshot_writes(ctx) -> None:
+    seed_observations(ctx)
+    result = ctx["replay"].replay(
+        ctx["version"].dataset_version_id,
+        as_of="2024-03-10T00:00:00Z",
+        created_by="tester",
+        write_snapshot=False,
+    )
+    assert result.job.snapshot_path is None
+    assert result.job.row_count == 2
+
+
 def test_snapshot_is_deterministic_and_exportable(ctx) -> None:
     seed_observations(ctx)
     first = ctx["replay"].replay(

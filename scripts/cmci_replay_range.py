@@ -78,6 +78,11 @@ def main() -> int:
         "--output-dir", default=str(ROOT / "data" / "cmci" / "replays" / "full-range")
     )
     parser.add_argument(
+        "--keep-snapshots",
+        action="store_true",
+        help="persist per-point CSV snapshots; off by default to limit disk use",
+    )
+    parser.add_argument(
         "--summary", default=str(ROOT / "data" / "cmci" / "replay-full-range.json")
     )
     parser.add_argument("--created-by", default="cmci_replay_range")
@@ -104,7 +109,8 @@ def main() -> int:
                 as_of=as_of,
                 version_no=args.version,
                 created_by=args.created_by,
-                output_dir=args.output_dir,
+                output_dir=args.output_dir if args.keep_snapshots else None,
+                write_snapshot=args.keep_snapshots,
             )
             report = result.report
             points.append(
@@ -131,7 +137,7 @@ def main() -> int:
             "start": start.isoformat(),
             "end": end.isoformat(),
             "snapshot_count": len(points),
-            "snapshot_dir": str(args.output_dir),
+            "snapshot_dir": str(args.output_dir) if args.keep_snapshots else None,
             "min_row_count": min(point["row_count"] for point in points),
             "max_row_count": max(point["row_count"] for point in points),
             "points": points,

@@ -154,6 +154,7 @@ class ReplayService:
         as_of: str,
         created_by: str,
         output_dir: Path | str | None = None,
+        write_snapshot: bool = True,
         actor: str | None = None,
     ) -> ReplayResult:
         version = self.resolve_version_by_id(dataset_version_id)
@@ -179,10 +180,13 @@ class ReplayService:
         )
 
         job_id = _new_id("rpj")
-        target_dir = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
-        target_dir.mkdir(parents=True, exist_ok=True)
-        snapshot_path = target_dir / f"{job_id}.csv"
-        self._write_snapshot(snapshot_path, rows)
+        snapshot_ref: str | None = None
+        if write_snapshot:
+            target_dir = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
+            target_dir.mkdir(parents=True, exist_ok=True)
+            snapshot_path = target_dir / f"{job_id}.csv"
+            self._write_snapshot(snapshot_path, rows)
+            snapshot_ref = str(snapshot_path)
 
         parameters = {
             "dataset_version_id": dataset_version_id,
@@ -201,7 +205,7 @@ class ReplayService:
                     as_of_utc,
                     result_hash,
                     len(rows),
-                    str(snapshot_path),
+                    str(snapshot_ref) if snapshot_ref is not None else None,
                     json.dumps(parameters, ensure_ascii=False, sort_keys=True),
                     json.dumps(report, ensure_ascii=False, sort_keys=True),
                     created_by,
@@ -236,6 +240,7 @@ class ReplayService:
         created_by: str,
         version_no: int | None = None,
         output_dir: Path | str | None = None,
+        write_snapshot: bool = True,
         actor: str | None = None,
     ) -> ReplayResult:
         version = self.resolve_version(dataset_code, version_no)
@@ -244,6 +249,7 @@ class ReplayService:
             as_of=as_of,
             created_by=created_by,
             output_dir=output_dir,
+            write_snapshot=write_snapshot,
             actor=actor,
         )
 
