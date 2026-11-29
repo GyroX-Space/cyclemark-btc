@@ -1,5 +1,7 @@
 # BTC 大周期历史底表 v0.1（任务三）
 
+> **口径说明：** 本表按减半区间分段，是“减半参考表”，不是 CMCI 的大周期定义。大周期候选边界与标签规范见 `docs/cmci-cycle-framework-r0.md` 与 `docs/cmci-btc-cycle-boundaries-v0.1.md`。不得用本表证明“四年周期”成立。
+
 生成日期：2026-11-28  
 数据来源：`CMCI-CORE-2015` 已入库的 BTC 行情、发行量、稳定币供应与 ETF 净流入  
 生成命令：
