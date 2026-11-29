@@ -867,7 +867,7 @@ function renderStages(){
  var hcp=document.getElementById("heroCyclePhase");
  if(hcp){
   hcp.textContent=t("cycle_phase_"+(cs.phase_id||1));
-  text("heroCycleMeta",cs.cycle_id?t("cyclePhaseMeta",{cycle:cs.cycle_id,status:t("status_"+(cs.status||"unconfirmed")),dd:fmtPct(Math.abs(cs.drawdown_pct),1)}):"—");
+  text("heroCycleMeta",cs.cycle_id?t("cyclePhaseMeta",{cycle:cs.cycle_id,status:t("status_"+(cs.status||"unconfirmed")),dd:Math.abs(cs.drawdown_pct).toFixed(1)+"%" }):"—");
  }
  document.querySelectorAll(".wheel-group").forEach(function(g){g.classList.remove("wheel-current")});
  var wg=document.getElementById("wheelPhase"+(cs.phase_id||1));if(wg)wg.classList.add("wheel-current");
