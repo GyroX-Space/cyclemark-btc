@@ -31,6 +31,9 @@ DEFAULT_OUTPUT = ROOT / "web" / "data" / "cmci.json"
 PRICE_CODE = "BTC_USD_OHLCV"
 BINANCE_CODE = "BTC_USDT_CLOSE_BINANCE"
 STABLECOIN_CODE = "STABLECOIN_TOTAL_SUPPLY"
+# DefiLlama's aggregate history before 2020 is visibly incomplete; the public
+# chart starts at the first reliable date instead of showing misleading values.
+STABLECOIN_RELIABLE_START = "2020-01-01"
 ETF_FLOW_CODE = "BTC_SPOT_ETF_NET_FLOW"
 
 CONCLUSION_CODES = {
@@ -141,7 +144,11 @@ def build_payload(
     try:
         price = _series(con, PRICE_CODE)
         price_binance = _series(con, BINANCE_CODE)
-        stablecoin = _series(con, STABLECOIN_CODE)
+        stablecoin = [
+            row
+            for row in _series(con, STABLECOIN_CODE)
+            if row[0] >= STABLECOIN_RELIABLE_START
+        ]
         etf_daily = _series(con, ETF_FLOW_CODE)
     finally:
         con.close()
@@ -172,7 +179,11 @@ def build_payload(
         "as_of": as_of,
         "price": {"source": "Yahoo Finance reference series", "rows": price},
         "binance": {"source": "Binance BTCUSDT", "rows": price_binance},
-        "stablecoin": {"source": "DefiLlama", "rows": stablecoin},
+        "stablecoin": {
+            "source": "DefiLlama",
+            "reliable_from": STABLECOIN_RELIABLE_START,
+            "rows": stablecoin,
+        },
         "etf": {
             "source": "TFTC Bitcoin ETF Tracker",
             "daily": etf_daily,
