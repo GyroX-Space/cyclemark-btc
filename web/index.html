@@ -148,7 +148,7 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 <div class="snap-cell"><span data-i18n="mStable">Stablecoin supply</span><b id="mStable">—</b></div>
 <div class="snap-cell"><span data-i18n="mEtf">ETF net flow</span><b id="mEtf">—</b></div>
 </div>
-<p class="snap-sub" id="stableSub">—</p>
+<p class="snap-sub" id="snapRead">—</p>
 <p class="note" data-i18n="snapshotNote">Observations only. CMCI does not issue buy or sell signals.</p>
 </aside>
 </section>
@@ -261,7 +261,7 @@ var I18N={
   ctaEvidence:"See the evidence",ctaSecondary:"Open CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
   snapshotTitle:"Current cycle",asOf:"As of",mReturn:"Cycle return",mDrawdown:"Max drawdown",mStable:"Stablecoin supply",mEtf:"ETF net flow",
   snapshotNote:"Observations only. CMCI does not issue buy or sell signals.",
-  stableSince:"Stablecoin supply {change} since the {year} halving.",
+  snapRead:"Since the {year} halving: price {ret}, max drawdown {dd}; stablecoin supply {sc}, spot ETF net flow {etf}.",
   secContextTitle:"Bitcoin cycle in context",secContextSub:"Log price since 2014 with halving boundaries. The shaded area is the current cycle.",
   legendBtc:"BTC/USD close",legendHalving:"Halving",legendCurrent:"Current cycle",
   priceNote:"Source: Yahoo Finance BTC/USD reference series. Halving dates are fixed protocol events; past returns are not a forecast.",
@@ -307,7 +307,7 @@ var I18N={
   ctaEvidence:"查看证据",ctaSecondary:"打开 CycleMark BTC · BFS",secondaryChip:"CycleMark BTC · BFS →",
   snapshotTitle:"当前周期",asOf:"截至",mReturn:"周期收益",mDrawdown:"最大回撤",mStable:"稳定币供应",mEtf:"ETF 净流入",
   snapshotNote:"仅为观测，不构成买入或卖出信号。",
-  stableSince:"稳定币供应自 {year} 年减半以来 {change}。",
+  snapRead:"自 {year} 年减半以来：价格 {ret}，最大回撤 {dd}；稳定币供应 {sc}，现货 ETF 净流入 {etf}。",
   secContextTitle:"比特币周期全景",secContextSub:"2014 年以来的对数价格与减半边界，阴影为当前周期。",
   legendBtc:"BTC/USD 收盘",legendHalving:"减半",legendCurrent:"当前周期",
   priceNote:"来源：Yahoo Finance BTC/USD 参考序列。减半是确定的协议事件；历史收益不代表未来。",
@@ -409,7 +409,7 @@ function loadData(){
  return fetchJson(local).catch(function(){return fetchJson(mirror)});
 }
 function showDataError(){
- text("asOf",t("noData"));["btcPrice","mReturn","mDrawdown","mStable","mEtf","stableSub"].forEach(function(id){text(id,"—")});
+ text("asOf",t("noData"));["btcPrice","mReturn","mDrawdown","mStable","mEtf","snapRead"].forEach(function(id){text(id,"—")});
  emptyChart("priceChart",t("noData"));emptyChart("stableChart",t("noData"));emptyChart("etfChart",t("noData"));
 }
 function text(id,value){var el=document.getElementById(id);if(el)el.textContent=value}
@@ -647,12 +647,11 @@ function renderSummary(){
  dd.textContent=fmtPct(cur.max_drawdown_pct);dd.className=signClass(cur.max_drawdown_pct);
  text("mStable",fmtUsd(cur.stablecoin_now,1));
  text("mEtf",cur.etf_net_flow==null?"—":((cur.etf_net_flow>0?"+":"")+fmtUsd(cur.etf_net_flow,1)));
- var sub=document.getElementById("stableSub");
- if(cur.stablecoin_at_start&&cur.stablecoin_now){
-  var change=cur.stablecoin_now-cur.stablecoin_at_start;
-  var year=cur.start?cur.start.slice(0,4):"";
-  sub.textContent=t("stableSince",{change:(change>=0?"+":"")+fmtUsd(change,1),year:year});
- }else{sub.textContent="—"}
+ var sub=document.getElementById("snapRead");
+ var year=cur.start?cur.start.slice(0,4):"—";
+ var sc=null;
+ if(cur.stablecoin_at_start&&cur.stablecoin_now){var change=cur.stablecoin_now-cur.stablecoin_at_start;sc=(change>=0?"+":"")+fmtUsd(change,1)}
+ sub.textContent=t("snapRead",{year:year,ret:fmtPct(cur.return_pct),dd:fmtPct(cur.max_drawdown_pct),sc:sc||"—",etf:cur.etf_net_flow==null?"—":fmtUsd(cur.etf_net_flow,1)});
 }
 function renderAll(){
  renderSummary();renderPriceChart();
