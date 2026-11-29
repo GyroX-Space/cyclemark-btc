@@ -440,11 +440,13 @@ class AuditService:
                     )
                 )
             snapshot = job["snapshot_path"]
-            # Full-range replay snapshots are reproducible bulk artifacts and
-            # are intentionally not retained; only their hash/row count matter.
+            # Full-range replay snapshots are reproducible bulk artifacts and are
+            # intentionally not retained; snapshots of superseded dataset
+            # versions may also be pruned once the hash/row count is recorded.
             if (
                 snapshot
                 and job["created_by"] != "cmci_replay_range"
+                and job["version_status"] != "superseded"
                 and not Path(snapshot).exists()
             ):
                 findings.append(
