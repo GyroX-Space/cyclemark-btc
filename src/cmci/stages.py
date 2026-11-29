@@ -37,6 +37,8 @@ ETF_FLOW_CODE = "BTC_SPOT_ETF_NET_FLOW"
 MACRO_START = date(2015, 1, 1)
 WEEK = 7
 HALVING_DAYS = 1460
+MACRO_LIQUIDITY_THRESHOLD = 2.0
+MACRO_CONFIRM_WEEKS = 4
 
 STAGE_KEYS = {
     "Expansion": "expansion",
@@ -131,6 +133,35 @@ def _week_ends(start: date, end: date) -> list[date]:
     return weeks
 
 
+def _confirm_stages(raw: list[str | None], min_weeks: int) -> list[str | None]:
+    """Hold the previous label until a new raw label persists for ``min_weeks``."""
+    confirmed: list[str | None] = []
+    current: str | None = None
+    candidate: str | None = None
+    streak = 0
+    for key in raw:
+        if key is None:
+            confirmed.append(current)
+            continue
+        if current is None:
+            current = key
+        elif key == current:
+            candidate = None
+            streak = 0
+        else:
+            if key == candidate:
+                streak += 1
+            else:
+                candidate = key
+                streak = 1
+            if streak >= min_weeks:
+                current = key
+                candidate = None
+                streak = 0
+        confirmed.append(current)
+    return confirmed
+
+
 def _macro_at(points: dict[str, list[SeriesPoint]], day: date) -> dict[str, Any] | None:
     prior = day - timedelta(days=91)
     real = _as_of(points["US_10Y_REAL_YIELD"], day)
@@ -172,7 +203,11 @@ def _macro_at(points: dict[str, list[SeriesPoint]], day: date) -> dict[str, Any]
         elif funds_chg >= 0.25:
             score -= 0.5
 
-    liquidity = "easing" if score >= 1.0 else ("tightening" if score <= -1.0 else "neutral")
+    liquidity = (
+        "easing"
+        if score >= MACRO_LIQUIDITY_THRESHOLD
+        else ("tightening" if score <= -MACRO_LIQUIDITY_THRESHOLD else "neutral")
+    )
     if vix >= 28 or (hy is not None and hy >= 5.5):
         stress = "high"
     elif vix >= 22 or (hy is not None and hy >= 4.5):
@@ -235,6 +270,7 @@ def _macro_at(points: dict[str, list[SeriesPoint]], day: date) -> dict[str, Any]
         "liquidity": liquidity,
         "stress": stress,
         "liquidity_score": round(score, 1),
+        "confidence": "high" if abs(score) >= 3.0 else ("medium" if abs(score) >= 2.0 else "low"),
         "drivers": drivers,
         "risk_score": MACRO_RISK[STAGE_KEYS[stage]],
     }
@@ -399,27 +435,40 @@ class StageService:
 
         end = max(p.period for p in prices)
         weeks = _week_ends(MACRO_START, end)
+        raw_macro = [_macro_at(points, week) for week in weeks]
+        raw_crypto = [_crypto_at(prices, stablecoins, etf, week) for week in weeks]
+        confirmed_macro = _confirm_stages(
+            [item["stage_key"] if item else None for item in raw_macro],
+            MACRO_CONFIRM_WEEKS,
+        )
+        stage_labels = {value: key for key, value in STAGE_KEYS.items()}
+
         timeline: list[dict[str, Any]] = []
         last_macro: dict[str, Any] | None = None
         last_crypto: dict[str, Any] | None = None
         macro_since = ""
         crypto_since = ""
-        for week in weeks:
-            macro = _macro_at(points, week)
-            crypto = _crypto_at(prices, stablecoins, etf, week)
-            if macro:
-                if last_macro is None or macro["stage_key"] != last_macro["stage_key"]:
+        for week, raw_m, raw_c, macro_key in zip(weeks, raw_macro, raw_crypto, confirmed_macro):
+            if raw_m and macro_key:
+                published = dict(raw_m)
+                published["stage_key"] = macro_key
+                published["stage"] = stage_labels[macro_key]
+                published["risk_score"] = MACRO_RISK[macro_key]
+                published["raw_stage_key"] = raw_m["stage_key"]
+                published["raw_stage"] = raw_m["stage"]
+                published["confirmed"] = macro_key == raw_m["stage_key"]
+                if last_macro is None or macro_key != last_macro["stage_key"]:
                     macro_since = week.isoformat()
-                last_macro = macro
-            if crypto:
-                if last_crypto is None or crypto["phase_key"] != last_crypto["phase_key"]:
+                last_macro = published
+            if raw_c:
+                if last_crypto is None or raw_c["phase_key"] != last_crypto["phase_key"]:
                     crypto_since = week.isoformat()
-                last_crypto = crypto
+                last_crypto = dict(raw_c)
             timeline.append(
                 {
                     "date": week.isoformat(),
-                    "macro": macro["stage_key"] if macro else None,
-                    "crypto": crypto["phase_key"] if crypto else None,
+                    "macro": macro_key,
+                    "crypto": raw_c["phase_key"] if raw_c else None,
                 }
             )
 
@@ -430,6 +479,7 @@ class StageService:
         last_crypto["since"] = crypto_since
         last_macro["weeks_in_stage"] = _weeks_since(timeline, "macro", last_macro["stage_key"])
         last_crypto["weeks_in_stage"] = _weeks_since(timeline, "crypto", last_crypto["phase_key"])
+        last_crypto["provisional"] = last_crypto["weeks_in_stage"] < 2
 
         halving = conn.execute(
             """

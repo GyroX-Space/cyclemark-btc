@@ -42,6 +42,32 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .snap-cell span{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.04em;margin-bottom:3px}
 .snap-cell b{font-size:16px;font-weight:700}
 .snap-sub{color:var(--muted);font-size:11.5px;margin:0}
+.stage-pair{display:grid;gap:7px;padding:10px 0 2px;border-bottom:1px solid var(--line)}
+.stage-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stage-k{color:var(--muted);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
+.stage-v{text-align:right;display:flex;align-items:baseline;gap:8px}
+.stage-v b{font-size:17px;font-weight:750;letter-spacing:-.01em}
+.stage-meta{color:var(--muted);font-size:10.5px}
+.s-expansion{color:var(--green)}.s-repair{color:#74e0c0}.s-neutral{color:#c8d3e2}.s-late_cycle{color:var(--amber)}.s-stress{color:#ffa45c}.s-contraction{color:var(--red)}
+.p-accumulation{color:#74e0c0}.p-markup{color:var(--green)}.p-distribution{color:var(--amber)}.p-markdown{color:var(--red)}
+.stage-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stage-card{display:flex;flex-direction:column;gap:10px}
+.stage-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stage-title{font-size:29px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.stage-sub{color:var(--muted);font-size:11.5px}
+.driver-list{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px}
+.driver-list li{display:flex;justify-content:space-between;gap:12px;font-size:12px;border-top:1px dashed #263048;padding-top:6px}
+.driver-list li:first-child{border-top:0;padding-top:0}
+.driver-list .d-name{color:var(--muted)}
+.driver-list .d-value{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.stance-supportive{color:var(--green)}.stance-restrictive{color:var(--red)}.stance-caution{color:var(--amber)}.stance-neutral{color:var(--muted)}
+.stage-implication{margin:0;color:var(--muted);font-size:11.5px;border-left:2px solid #35577c;padding-left:9px}
+.posture-bar{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px}
+.posture-pill{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.posture-pill.offensive{color:var(--green)}.posture-pill.constructive{color:#74e0c0}.posture-pill.neutral{color:#c8d3e2}.posture-pill.cautious{color:var(--amber)}.posture-pill.defensive{color:var(--red)}
+.posture-bar p{margin:0;color:var(--muted);font-size:12px}
+.phase-table{min-width:520px}
+.phase-table td:nth-child(2){text-align:left}
 .pos{color:var(--green)}.neg{color:var(--red)}
 .note{color:var(--muted);font-size:11px;margin:0;line-height:1.55}
 .section{margin-top:36px}
@@ -112,8 +138,8 @@ html[data-theme=light] td{border-color:#e3e9f2}
 html[data-theme=light] .rbar{background:#e7edf6}
 html[data-theme=light] .rbar::before{background:#b7c4d6}
 @media(max-width:960px){.method-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:860px){.hero,.two-col,.two-charts{grid-template-columns:1fr}}
-@media(max-width:760px){.shell{padding:18px 12px 40px}.top{align-items:flex-start}.title{font-size:clamp(30px,9vw,42px)}.method-grid{grid-template-columns:1fr}.snap-price{font-size:34px}}
+@media(max-width:860px){.hero,.two-col,.two-charts,.stage-cards{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{padding:18px 12px 40px}.top{align-items:flex-start}.title{font-size:clamp(30px,9vw,42px)}.method-grid{grid-template-columns:1fr}.snap-price{font-size:34px}.posture-bar{grid-template-columns:1fr;gap:6px}}
 @media print{body{background:#fff;color:#111}.panel,.method,.product{background:#fff;border-color:#bbb;color:#111}.lead,.note,.method p,.rule-list li,.chart-note,.footer{color:#444}.notice{background:#fff8e8;color:#333}.cta-row,.control{display:none}.shell{max-width:none;padding:12px}}
 </style>
 </head>
@@ -141,6 +167,10 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 </div>
 <aside class="panel snapshot">
 <div class="snap-head"><span data-i18n="snapshotTitle">Current cycle</span><span><span data-i18n="asOf">As of</span> <b id="asOf">—</b></span></div>
+<div class="stage-pair">
+<div class="stage-row"><span class="stage-k" data-i18n="l1Label">Level 1 · Macro regime</span><span class="stage-v"><b id="heroMacro">—</b><span class="stage-meta" id="heroMacroMeta"></span></span></div>
+<div class="stage-row"><span class="stage-k" data-i18n="l2Label">Level 2 · Crypto phase</span><span class="stage-v"><b id="heroCrypto">—</b><span class="stage-meta" id="heroCryptoMeta"></span></span></div>
+</div>
 <div class="snap-price"><span id="btcPrice">—</span><small>BTCUSDT</small></div>
 <div class="snap-grid">
 <div class="snap-cell"><span data-i18n="mReturn">Cycle return</span><b id="mReturn">—</b></div>
@@ -151,6 +181,43 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 <p class="snap-sub" id="snapRead">—</p>
 <p class="note" data-i18n="snapshotNote">Observations only. CMCI does not issue buy or sell signals.</p>
 </aside>
+</section>
+
+<section class="section" id="stages">
+<div class="section-head"><div><h2 data-i18n="secStagesTitle">Where the cycle stands</h2><p data-i18n="secStagesSub">Two independent classifications: the macro regime that sets the backdrop, and the crypto phase that sets the risk budget.</p></div></div>
+<div class="stage-cards">
+<div class="panel stage-card">
+<div class="stage-card-head"><span class="stage-k" data-i18n="l1Label">Level 1 · Macro regime</span><span class="badge" id="macroConfidence">—</span></div>
+<div class="stage-title" id="macroStageTitle">—</div>
+<div class="stage-sub" id="macroStageSub">—</div>
+<ul class="driver-list" id="macroDrivers"></ul>
+<p class="stage-implication" id="macroImplication">—</p>
+</div>
+<div class="panel stage-card">
+<div class="stage-card-head"><span class="stage-k" data-i18n="l2Label">Level 2 · Crypto phase</span><span class="badge" id="cryptoConfidence">—</span></div>
+<div class="stage-title" id="cryptoStageTitle">—</div>
+<div class="stage-sub" id="cryptoStageSub">—</div>
+<ul class="driver-list" id="cryptoDrivers"></ul>
+<p class="stage-implication" id="cryptoImplication">—</p>
+</div>
+</div>
+<div class="panel posture-bar">
+<div><span class="stage-k" data-i18n="postureLabel">Risk posture</span><div class="posture-pill" id="posturePill">—</div></div>
+<p id="postureText">—</p>
+</div>
+<div class="panel chart-panel" style="margin-top:12px">
+<div class="chart-head"><span><i style="background:#45d6a0"></i><span data-i18n="legendPhaseBull">Accumulation / markup</span></span><span><i style="background:#f4b740"></i><span data-i18n="legendPhaseLate">Distribution</span></span><span><i style="background:#ff7b8a"></i><span data-i18n="legendPhaseBear">Markdown</span></span><span><i style="background:#5ba8ff"></i><span data-i18n="legendMacroBand">Macro band</span></span></div>
+<div class="chart-wrap"><svg id="stageTimeline" role="img" aria-label="Weekly macro regime and crypto phase timeline"></svg><div class="chart-tip" id="stageTip" aria-hidden="true"></div></div>
+<div class="chart-note" data-i18n="timelineNote">Weekly classifications since 2015. Hover a band for the stage; macro changes need four confirmations, so the band lags the raw signal.</div>
+</div>
+<div class="panel" style="margin-top:12px">
+<h3 style="margin:0 0 4px;font-size:14px" data-i18n="phaseStatsTitle">What each phase has meant</h3>
+<div class="table-wrap"><table class="phase-table" id="phaseTable">
+<thead><tr><th data-i18n="thPhase">Phase</th><th data-i18n="thWeeks">Weekly samples</th><th data-i18n="thMedianForward">Median +90d</th><th data-i18n="thPositive">Positive share</th><th data-i18n="thRange">Best / worst</th></tr></thead>
+<tbody></tbody>
+</table></div>
+<p class="chart-note" data-i18n="phaseStatsNote">Descriptive only: phases are defined from the same price series, windows overlap, and the sample is small. This is not a backtest of a tradable strategy.</p>
+</div>
 </section>
 
 <section class="section" id="context">
@@ -226,6 +293,7 @@ html[data-theme=light] .rbar::before{background:#b7c4d6}
 <li data-i18n="lim1">Only four completed halving cycles; the effective independent sample is small.</li>
 <li data-i18n="lim2">Price history starts in 2014, stablecoin supply in 2017 and spot ETFs in 2024.</li>
 <li data-i18n="lim3">Correlation is not causation; common drivers and capital competition are not fully separated yet.</li>
+<li data-i18n="lim4">Stage labels use fixed thresholds and a confirmation lag; they describe the present, not forecast the future.</li>
 </ul>
 <h2 style="margin-top:16px" data-i18n="productsTitle">Products</h2>
 <div class="products">
@@ -262,6 +330,33 @@ var I18N={
   snapshotTitle:"Current cycle",asOf:"As of",mReturn:"Cycle return",mDrawdown:"Max drawdown",mStable:"Stablecoin supply",mEtf:"ETF net flow",
   snapshotNote:"Observations only. CMCI does not issue buy or sell signals.",
   snapRead:"Since the {year} halving: price {ret}, max drawdown {dd}; stablecoin supply {sc}, spot ETF net flow {etf}.",
+  l1Label:"Level 1 · Macro regime",l2Label:"Level 2 · Crypto phase",
+  secStagesTitle:"Where the cycle stands",secStagesSub:"Two independent classifications: the macro regime that sets the backdrop, and the crypto phase that sets the risk budget.",
+  postureLabel:"Risk posture",postureText:"Macro is {macro} and crypto is {crypto}; the combined framework implies a {posture} risk budget.",
+  postureNote:"Environment label, not a trade instruction.",
+  conf_high:"High confidence",conf_medium:"Medium confidence",conf_low:"Low confidence",
+  stage_expansion:"Expansion",stage_late_cycle:"Late cycle",stage_contraction:"Contraction",stage_repair:"Repair",stage_neutral:"Neutral",stage_stress:"Stress",
+  phase_accumulation:"Accumulation",phase_markup:"Markup",phase_distribution:"Distribution",phase_markdown:"Markdown",
+  liq_easing:"Easing",liq_neutral:"Neutral",liq_tightening:"Tightening",stress_low:"low stress",stress_elevated:"elevated stress",stress_high:"high stress",
+  posture_offensive:"Offensive",posture_constructive:"Constructive",posture_neutral:"Neutral",posture_cautious:"Cautious",posture_defensive:"Defensive",
+  macroSub:"Since {since} · {weeks} weeks · Liquidity {liq}, {stress}",cryptoSub:"Since {since} · {weeks} weeks",provisional:" · provisional",weeksShort:"{n}w",
+  implication_expansion:"Liquidity is supportive and stress is low; the macro backdrop leaves room for risk.",
+  implication_late_cycle:"Liquidity is tightening while stress is still contained; late-cycle conditions favor selectivity.",
+  implication_contraction:"Liquidity is tight and stress is high; capital preservation dominates.",
+  implication_repair:"Policy is easing into stress; repair phases are early and fragile.",
+  implication_neutral:"Liquidity and stress are balanced; there is no strong macro tailwind or headwind.",
+  implication_stress:"Stress is elevated without a clear liquidity impulse; wait for confirmation.",
+  implication_accumulation:"Price is below its long trend but momentum is improving; the base is still forming.",
+  implication_markup:"Trend and momentum are aligned; the phase favors participation, with drawdown risk monitored.",
+  implication_distribution:"Trend is still up but momentum is weakening; late-phase conditions favor trimming risk.",
+  implication_markdown:"Trend and momentum are negative; the phase favors defense until a base appears.",
+  d_real_yield:"10Y real yield",d_dollar:"Broad dollar",d_fed_balance:"Fed balance sheet",d_vix:"VIX",d_hy_spread:"HY spread",
+  d_price_vs_ma200:"Price vs 200d MA",d_return_90d:"90-day return",d_drawdown_365d:"Drawdown from 365d high",
+  d_stablecoin_13w:"Stablecoin supply, 13w",d_etf_13w:"ETF net flow, 13w",
+  legendPhaseBull:"Accumulation / markup",legendPhaseLate:"Distribution",legendPhaseBear:"Markdown",legendMacroBand:"Macro band",
+  timelineNote:"Weekly classifications since 2015. Hover a band for the stage; macro changes need four confirmations, so the band lags the raw signal.",
+  phaseStatsTitle:"What each phase has meant",thPhase:"Phase",thWeeks:"Weekly samples",thMedianForward:"Median +90d",thPositive:"Positive share",thRange:"Best / worst",
+  phaseStatsNote:"Descriptive only: phases are defined from the same price series, windows overlap, and the sample is small. This is not a backtest of a tradable strategy.",
   secContextTitle:"Bitcoin cycle in context",secContextSub:"Log price since 2014 with halving boundaries. The shaded area is the current cycle.",
   legendBtc:"BTC/USD close",legendHalving:"Halving",legendCurrent:"Current cycle",
   priceNote:"Source: Yahoo Finance BTC/USD reference series. Halving dates are fixed protocol events; past returns are not a forecast.",
@@ -287,6 +382,7 @@ var I18N={
   limitTitle:"Known limits",lim1:"Only four completed halving cycles; the effective independent sample is small.",
   lim2:"Price history starts in 2014, stablecoin supply in 2017 and spot ETFs in 2024.",
   lim3:"Correlation is not causation; common drivers and capital competition are not fully separated yet.",
+  lim4:"Stage labels use fixed thresholds and a confirmation lag; they describe the present, not forecast the future.",
   productsTitle:"Products",cmciDesc:"Primary product: macro-to-cycle intelligence with auditable data.",
   cycleDesc:"Secondary product: the daily BTC cycle dashboard, still updated and public.",tagMain:"Primary",tagSecondary:"Secondary",
   notice:"CMCI is a research product. It reports observable cycle conditions and the strength of the evidence behind them; it does not provide investment advice or trading signals.",
@@ -308,6 +404,33 @@ var I18N={
   snapshotTitle:"当前周期",asOf:"截至",mReturn:"周期收益",mDrawdown:"最大回撤",mStable:"稳定币供应",mEtf:"ETF 净流入",
   snapshotNote:"仅为观测，不构成买入或卖出信号。",
   snapRead:"自 {year} 年减半以来：价格 {ret}，最大回撤 {dd}；稳定币供应 {sc}，现货 ETF 净流入 {etf}。",
+  l1Label:"第一层 · 宏观阶段",l2Label:"第二层 · 加密周期阶段",
+  secStagesTitle:"我们现在处在周期什么位置",secStagesSub:"两个独立判断：决定背景环境的宏观阶段，以及决定风险预算的加密周期阶段。",
+  postureLabel:"风险姿态",postureText:"宏观处于{macro}，加密处于{crypto}；综合框架对应{posture}的风险预算。",
+  postureNote:"这是环境标签，不是交易指令。",
+  conf_high:"高置信度",conf_medium:"中置信度",conf_low:"低置信度",
+  stage_expansion:"扩张",stage_late_cycle:"周期后段",stage_contraction:"收缩",stage_repair:"修复",stage_neutral:"中性",stage_stress:"压力",
+  phase_accumulation:"吸筹",phase_markup:"上升",phase_distribution:"派发",phase_markdown:"下跌",
+  liq_easing:"宽松",liq_neutral:"中性",liq_tightening:"收紧",stress_low:"低压力",stress_elevated:"压力偏高",stress_high:"高压力",
+  posture_offensive:"进攻",posture_constructive:"偏积极",posture_neutral:"中性",posture_cautious:"偏谨慎",posture_defensive:"防守",
+  macroSub:"自 {since} 起 · {weeks} 周 · 流动性{liq}，{stress}",cryptoSub:"自 {since} 起 · {weeks} 周",provisional:" · 初步",weeksShort:"{n} 周",
+  implication_expansion:"流动性提供支撑且压力较低，宏观背景为风险资产留出空间。",
+  implication_late_cycle:"流动性在收紧，但压力仍可控；周期后段更适合精选而非全面进攻。",
+  implication_contraction:"流动性紧张且压力高，资本保全优先。",
+  implication_repair:"政策在压力中转向宽松；修复阶段通常较早且脆弱。",
+  implication_neutral:"流动性与压力大致平衡，宏观上没有明显顺风或逆风。",
+  implication_stress:"压力偏高但流动性尚无明确方向，等待确认。",
+  implication_accumulation:"价格仍在长期趋势之下，但动量在改善，底部结构仍在形成。",
+  implication_markup:"趋势与动量一致，阶段上有利于参与，同时需要监控回撤风险。",
+  implication_distribution:"趋势仍向上但动量走弱，后段条件更适合降低风险暴露。",
+  implication_markdown:"趋势与动量均为负，阶段上以防守为主，等待底部出现。",
+  d_real_yield:"10Y 实际利率",d_dollar:"美元广义指数",d_fed_balance:"美联储总资产",d_vix:"VIX",d_hy_spread:"HY 信用利差",
+  d_price_vs_ma200:"价格相对 200 日均线",d_return_90d:"90 日收益",d_drawdown_365d:"距 365 日高点回撤",
+  d_stablecoin_13w:"稳定币供应，13 周",d_etf_13w:"ETF 净流入，13 周",
+  legendPhaseBull:"吸筹 / 上升",legendPhaseLate:"派发",legendPhaseBear:"下跌",legendMacroBand:"宏观色带",
+  timelineNote:"2015 年以来的周度阶段判断。悬停色带可查看阶段；宏观切换需要连续四周确认，因此色带会略滞后于原始信号。",
+  phaseStatsTitle:"各阶段此后意味着什么",thPhase:"阶段",thWeeks:"周样本数",thMedianForward:"未来 90 日中位数",thPositive:"正收益占比",thRange:"最好 / 最差",
+  phaseStatsNote:"仅作描述：阶段由同一价格序列定义，窗口重叠且样本很小，不是可交易策略的回测。",
   secContextTitle:"比特币周期全景",secContextSub:"2014 年以来的对数价格与减半边界，阴影为当前周期。",
   legendBtc:"BTC/USD 收盘",legendHalving:"减半",legendCurrent:"当前周期",
   priceNote:"来源：Yahoo Finance BTC/USD 参考序列。减半是确定的协议事件；历史收益不代表未来。",
@@ -333,6 +456,7 @@ var I18N={
   limitTitle:"已知限制",lim1:"只有四个已完成减半周期，有效独立样本很小。",
   lim2:"价格始于 2014 年，稳定币供应始于 2017 年，现货 ETF 始于 2024 年。",
   lim3:"相关不等于因果；共同驱动与资本竞争尚未完全分离。",
+  lim4:"阶段标签使用固定阈值并带确认滞后，只描述当下，不预测未来。",
   productsTitle:"产品",cmciDesc:"主线产品：从宏观到周期的智能，以及可审计的数据基础。",
   cycleDesc:"二级产品：每日 BTC 周期看板，继续更新并保持公开。",tagMain:"主线",tagSecondary:"二级",
   notice:"CMCI 是研究产品，只报告可观测的周期条件与证据强度，不构成投资建议或交易信号。",
@@ -354,8 +478,8 @@ function t(key,vars){
  return text;
 }
 function currentLang(){
- try{var s=localStorage.getItem(STORE_LANG);if(s)return s==="zh"?"zh":"en"}catch(e){}
- return (navigator.language||"en").toLowerCase().indexOf("zh")===0?"zh":"en";
+ try{var s=localStorage.getItem(STORE_LANG);if(s==="zh"||s==="en")return s}catch(e){}
+ return "en";
 }
 function applyStatic(){
  var nodes=document.querySelectorAll("[data-i18n]");
@@ -653,8 +777,126 @@ function renderSummary(){
  if(cur.stablecoin_at_start&&cur.stablecoin_now){var change=cur.stablecoin_now-cur.stablecoin_at_start;sc=(change>=0?"+":"")+fmtUsd(change,1)}
  sub.textContent=t("snapRead",{year:year,ret:fmtPct(cur.return_pct),dd:fmtPct(cur.max_drawdown_pct),sc:sc||"—",etf:cur.etf_net_flow==null?"—":((cur.etf_net_flow>0?"+":"")+fmtUsd(cur.etf_net_flow,1))});
 }
+function driverText(key,value,change){
+ if(value==null||!isFinite(value))return "—";
+ if(key==="real_yield")return fmtNum(value,2)+"% ("+(change==null?"—":((change>0?"+":"")+fmtNum(change,2)+"pp"))+")";
+ if(key==="dollar")return fmtNum(value,1)+(change==null?"":" ("+fmtPct(change,2)+")");
+ if(key==="fed_balance")return "$"+(value/1e6).toFixed(2)+"T"+(change==null?"":" ("+fmtPct(change,2)+")");
+ if(key==="vix")return fmtNum(value,1);
+ if(key==="hy_spread")return fmtNum(value,2)+"% ("+Math.round(value*100)+"bp)";
+ if(key==="etf_13w")return (value>0?"+":"")+fmtUsd(value,1);
+ return fmtPct(value,1);
+}
+function renderDrivers(id,drivers){
+ var list=document.getElementById(id);if(!list)return;
+ list.innerHTML="";
+ (drivers||[]).forEach(function(d){
+  var li=document.createElement("li");
+  var name=document.createElement("span");name.className="d-name";name.textContent=t("d_"+d.key);
+  var value=document.createElement("span");value.className="d-value stance-"+(d.stance||"neutral");
+  value.textContent=driverText(d.key,d.value,d.change);
+  li.appendChild(name);li.appendChild(value);list.appendChild(li);
+ });
+}
+var MACRO_COLORS={expansion:"#45d6a0",repair:"#74e0c0",neutral:"#8fa3bf",late_cycle:"#f4b740",stress:"#ffa45c",contraction:"#ff7b8a"};
+var PHASE_COLORS={accumulation:"#74e0c0",markup:"#45d6a0",distribution:"#f4b740",markdown:"#ff7b8a"};
+function renderStages(){
+ var s=DATA&&DATA.stages;if(!s)return;
+ var m=s.macro||{},c=s.crypto||{};
+ var hm=document.getElementById("heroMacro");
+ hm.textContent=t("stage_"+m.stage_key);hm.className="s-"+m.stage_key;
+ text("heroMacroMeta",t("liq_"+m.liquidity)+" · "+t("stress_"+m.stress));
+ var hc=document.getElementById("heroCrypto");
+ hc.textContent=t("phase_"+c.phase_key);hc.className="p-"+c.phase_key;
+ text("heroCryptoMeta",t("conf_"+c.confidence)+" · "+t("weeksShort",{n:c.weeks_in_stage}));
+ var mt=document.getElementById("macroStageTitle");mt.textContent=t("stage_"+m.stage_key);mt.className="stage-title s-"+m.stage_key;
+ text("macroStageSub",t("macroSub",{since:fmtDate(m.since),weeks:m.weeks_in_stage,liq:t("liq_"+m.liquidity),stress:t("stress_"+m.stress)}));
+ text("macroConfidence",t("conf_"+m.confidence));
+ renderDrivers("macroDrivers",m.drivers);
+ text("macroImplication",t("implication_"+m.stage_key));
+ var ct=document.getElementById("cryptoStageTitle");ct.textContent=t("phase_"+c.phase_key);ct.className="stage-title p-"+c.phase_key;
+ text("cryptoStageSub",t("cryptoSub",{since:fmtDate(c.since),weeks:c.weeks_in_stage})+(c.provisional?t("provisional"):""));
+ text("cryptoConfidence",t("conf_"+c.confidence));
+ renderDrivers("cryptoDrivers",c.drivers);
+ text("cryptoImplication",t("implication_"+c.phase_key));
+ var p=s.risk_posture||{};
+ var pill=document.getElementById("posturePill");pill.textContent=t("posture_"+p.key);pill.className="posture-pill "+p.key;
+ text("postureText",t("postureText",{macro:t("stage_"+m.stage_key),crypto:t("phase_"+c.phase_key),posture:t("posture_"+p.key)})+" "+t("postureNote"));
+ renderStageTimeline();
+ renderPhaseTable();
+}
+function renderStageTimeline(){
+ var svg=document.getElementById("stageTimeline");if(!svg||!DATA||!DATA.stages)return;
+ var items=DATA.stages.timeline||[];
+ if(items.length<2){emptyChart("stageTimeline",t("noData"));return}
+ var size=chartSize(svg,150,132),width=size.width,height=size.height;
+ svg.innerHTML="";svg.setAttribute("viewBox","0 0 "+width+" "+height);svg.setAttribute("width",width);svg.setAttribute("height",height);
+ var pad={l:38,r:8,t:12,b:20},W=width-pad.l-pad.r,H=height-pad.t-pad.b;
+ var t0=parseDay(items[0].date),t1=parseDay(items[items.length-1].date),span=t1-t0||DAY;
+ var xAt=function(ms){return pad.l+(ms-t0)/span*W};
+ var rowH=Math.min(40,(H-12)/2),gap=12;
+ var rows=[{key:"macro",y:pad.t,colors:MACRO_COLORS,prefix:"stage_"},{key:"crypto",y:pad.t+rowH+gap,colors:PHASE_COLORS,prefix:"phase_"}];
+ var firstYear=new Date(t0).getUTCFullYear(),lastYear=new Date(t1).getUTCFullYear();
+ for(var y=firstYear;y<=lastYear;y++){
+  var ms=Date.UTC(y,0,1);if(ms<t0||ms>t1)continue;var x=xAt(ms);
+  svg.appendChild(svgEl("line",{x1:x,y1:pad.t,x2:x,y2:pad.t+rowH*2+gap,stroke:"#7b8798","stroke-width":1,"stroke-opacity":.16}));
+  var lb=svgEl("text",{x:x,y:height-5,class:"chart-axis","text-anchor":y===firstYear?"start":"middle"});lb.textContent=y;svg.appendChild(lb);
+ }
+ rows.forEach(function(row){
+  svg.appendChild(svgEl("rect",{x:pad.l,y:row.y,width:W,height:rowH,rx:3,fill:"#1a2439","fill-opacity":.35}));
+  var lbl=svgEl("text",{x:4,y:row.y+rowH/2+4,class:"chart-axis"});lbl.textContent=row.key==="macro"?"L1":"L2";svg.appendChild(lbl);
+  var i=0;
+  while(i<items.length){
+   var key=items[i][row.key],j=i;
+   while(j+1<items.length&&items[j+1][row.key]===key)j++;
+   var x1=xAt(parseDay(items[i].date)),x2=j+1<items.length?xAt(parseDay(items[j+1].date)):pad.l+W;
+   var rect=svgEl("rect",{x:x1,y:row.y,width:Math.max(1,x2-x1-.4),height:rowH,rx:2,fill:key?(row.colors[key]||"#8fa3bf"):"#2a3650","fill-opacity":key?.88:.5});
+   var title=svgEl("title",{});title.textContent=items[i].date+(key?" · "+t(row.prefix+key):" · "+t("noData"));rect.appendChild(title);
+   svg.appendChild(rect);i=j+1;
+  }
+ });
+ var hit=svgEl("rect",{x:pad.l,y:pad.t,width:W,height:rowH*2+gap,fill:"transparent"});svg.appendChild(hit);
+ var tip=document.getElementById("stageTip");
+ function hide(){if(tip){tip.classList.remove("show");tip.setAttribute("aria-hidden","true")}}
+ function move(ev){
+  var box=svg.getBoundingClientRect(),scale=width/box.width,mx=(ev.clientX-box.left)*scale;
+  if(mx<pad.l||mx>pad.l+W){hide();return}
+  var idx=Math.round((mx-pad.l)/W*(items.length-1));idx=Math.max(0,Math.min(items.length-1,idx));
+  var item=items[idx];
+  if(!tip)return;
+  tip.innerHTML="";
+  var head=document.createElement("div");head.className="tip-date";head.textContent=item.date;tip.appendChild(head);
+  [["L1","macro","stage_"],["L2","crypto","phase_"]].forEach(function(spec){
+   var line=document.createElement("div");line.className="tip-line";
+   line.textContent=spec[0]+": "+(item[spec[1]]?t(spec[2]+item[spec[1]]):t("noData"));tip.appendChild(line);
+  });
+  tip.classList.add("show");tip.setAttribute("aria-hidden","false");
+  var tw=tip.offsetWidth||170,th=tip.offsetHeight||56,left=ev.clientX+14,top=ev.clientY-th-12;
+  if(left+tw>window.innerWidth-8)left=ev.clientX-tw-14;
+  if(top<8)top=ev.clientY+16;
+  tip.style.left=left+"px";tip.style.top=top+"px";
+ }
+ hit.addEventListener("mousemove",move);hit.addEventListener("mouseleave",hide);
+}
+function renderPhaseTable(){
+ var tbody=document.querySelector("#phaseTable tbody");if(!tbody||!DATA||!DATA.stages)return;
+ tbody.innerHTML="";
+ var rows=DATA.stages.phase_stats||[];
+ if(!rows.length){
+  var tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent=t("noData");td.style.textAlign="center";tr.appendChild(td);tbody.appendChild(tr);return;
+ }
+ rows.forEach(function(r){
+  var tr=document.createElement("tr");
+  var td1=document.createElement("td");var badge=document.createElement("span");badge.className="badge p-"+r.phase;badge.textContent=t("phase_"+r.phase);td1.appendChild(badge);tr.appendChild(td1);
+  var td2=document.createElement("td");td2.textContent=String(r.observations);tr.appendChild(td2);
+  var td3=document.createElement("td");td3.textContent=fmtPct(r.median_forward_90d_pct);td3.className=signClass(r.median_forward_90d_pct);tr.appendChild(td3);
+  var td4=document.createElement("td");td4.textContent=fmtNum(r.positive_share_pct,1)+"%";tr.appendChild(td4);
+  var td5=document.createElement("td");td5.textContent=fmtPct(r.best_pct)+" / "+fmtPct(r.worst_pct);tr.appendChild(td5);
+  tbody.appendChild(tr);
+ });
+}
 function renderAll(){
- renderSummary();renderPriceChart();
+ renderSummary();renderStages();renderPriceChart();
  renderDualChart({svg:"stableChart",tip:"stableTip",rows:(DATA.stablecoin&&DATA.stablecoin.rows)||[],color:"#45d6a0",zeroBase:true,compact:true,leftLabel:t("legendStable"),leftFmt:function(v,full){return full?fmtUsd(v,0):"$"+(v/1e9).toFixed(0)+"B"}});
  renderDualChart({svg:"etfChart",tip:"etfTip",rows:(DATA.etf&&DATA.etf.cumulative)||[],color:"#5ba8ff",zeroBase:true,compact:true,leftLabel:t("legendEtf"),leftFmt:function(v,full){return full?fmtUsd(v,1):"$"+(v/1e9).toFixed(1)+"B"}});
  renderCycleTable();renderEvidenceTable();
