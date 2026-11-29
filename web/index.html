@@ -651,7 +651,7 @@ function renderSummary(){
  var year=cur.start?cur.start.slice(0,4):"—";
  var sc=null;
  if(cur.stablecoin_at_start&&cur.stablecoin_now){var change=cur.stablecoin_now-cur.stablecoin_at_start;sc=(change>=0?"+":"")+fmtUsd(change,1)}
- sub.textContent=t("snapRead",{year:year,ret:fmtPct(cur.return_pct),dd:fmtPct(cur.max_drawdown_pct),sc:sc||"—",etf:cur.etf_net_flow==null?"—":fmtUsd(cur.etf_net_flow,1)});
+ sub.textContent=t("snapRead",{year:year,ret:fmtPct(cur.return_pct),dd:fmtPct(cur.max_drawdown_pct),sc:sc||"—",etf:cur.etf_net_flow==null?"—":((cur.etf_net_flow>0?"+":"")+fmtUsd(cur.etf_net_flow,1))});
 }
 function renderAll(){
  renderSummary();renderPriceChart();
