@@ -19,6 +19,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from cmci.stages import build_stages  # noqa: E402
+
 DEFAULT_DB = ROOT / "data" / "cmci" / "cmci.db"
 DEFAULT_CYCLES = ROOT / "data" / "cmci" / "cycles" / "btc-cycle-table.json"
 DEFAULT_EVIDENCE = ROOT / "data" / "cmci" / "relationships" / "relationship-tests.json"
@@ -147,6 +151,11 @@ def build_payload(
     cycles = _load_cycles(cycles_path)
     evidence = _load_evidence(evidence_path)
     etf_cumulative = _cumulative(etf_daily)
+    try:
+        stages = build_stages(db_path)
+    except Exception as exc:  # noqa: BLE001 - the page still works without stages
+        print(f"stage build skipped: {exc}", file=sys.stderr)
+        stages = None
 
     current_cycle = cycles[-1] if cycles else {}
     current_start = str(current_cycle.get("start") or "")
@@ -184,6 +193,7 @@ def build_payload(
         "evidence": {
             "rows": evidence,
         },
+        "stages": stages,
     }
 
 
