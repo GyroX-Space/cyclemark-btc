@@ -128,7 +128,11 @@ def main() -> int:
             version = service.seal_version(
                 version.dataset_version_id,
                 actor="cmci",
-                reason="D6 first seal after D2-D5 ingestion",
+                reason=(
+                    args.reason
+                    if args.new_version
+                    else "D6 first seal after D2-D5 ingestion"
+                ),
             )
 
         replay_results = []
