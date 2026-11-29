@@ -202,6 +202,18 @@ def test_issuance_governance_is_direct_and_fees_are_separate():
     )
 
 
+def test_coinmetrics_replaces_legacy_issuance_primary():
+    registry = Registry(":memory:")
+    service = FirstBatchService(registry)
+    service.ensure_registered()
+    registry.link_source("BTC_ISSUANCE", service.sources["DERIVED"], actor="test")
+
+    service._ensure_primary("BTC_ISSUANCE", "COINMETRICS")
+
+    active = registry.list_indicator_sources("BTC_ISSUANCE", active_only=True)
+    assert [link.source_name for link in active] == ["Coin Metrics Community API"]
+
+
 def test_defillama_and_tftc_rows():
     llama = [
         {"date": "1511913600", "totalCirculatingUSD": {"peggedUSD": 100.0, "peggedEUR": 5.0}},

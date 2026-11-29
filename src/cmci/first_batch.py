@@ -542,6 +542,14 @@ class FirstBatchService:
             return
         self.registry.link_source(code, source_id, role=role, actor="first-batch")
 
+    def _ensure_primary(self, code: str, source_key: str) -> None:
+        """Supersede an active primary mapping when the canonical source changes."""
+        source_id = self.sources[source_key]
+        for link in self.registry.list_indicator_sources(code, active_only=True):
+            if link.role == "primary" and link.source_id != source_id:
+                self.registry.close_source_link(link.mapping_id, actor="first-batch")
+        self._link(code, source_key)
+
     # ------------------------------------------------------------------ runs
     def _ingest(
         self,
@@ -687,6 +695,7 @@ class FirstBatchService:
             ]
             fetched = connectors.fetch_coinmetrics_metrics(metrics)
             for code, metric in connectors.COINMETRICS_METRICS.items():
+                self._ensure_primary(code, "COINMETRICS")
                 rows = connectors.coinmetrics_rows(fetched.data, metric=metric)
                 result = self._ingest(code, "COINMETRICS", rows, batch=f"D3-{code}-coinmetrics")
                 report.results.append(
