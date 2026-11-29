@@ -36,7 +36,7 @@ def load_closes(registry: Registry) -> list[tuple[date, float]]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="CMCI candidate cycle boundaries")
     parser.add_argument("--db", default=str(ROOT / "data" / "cmci" / "cmci.db"))
-    parser.add_argument("--threshold", type=float, default=0.30)
+    parser.add_argument("--threshold", type=float, default=0.70)
     parser.add_argument(
         "--output", default=str(ROOT / "data" / "cmci" / "cycles" / "cycle-candidates.json")
     )

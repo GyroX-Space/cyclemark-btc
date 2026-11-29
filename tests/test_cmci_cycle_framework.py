@@ -16,7 +16,7 @@ def _series(values: list[float]) -> list[tuple[date, float]]:
 
 def test_completed_episode_requires_new_high_and_measures_drawdown():
     episodes, current = detect_episodes(
-        _series([100.0, 120.0, 60.0, 80.0, 130.0, 125.0]), threshold=0.30
+        _series([100.0, 120.0, 60.0, 80.0, 130.0, 125.0]), threshold=0.40
     )
     assert len(episodes) == 1
     episode = episodes[0]

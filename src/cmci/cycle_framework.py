@@ -2,7 +2,7 @@
 
 This is R0 research groundwork, not a validated cycle model. It implements one
 transparent, price-only candidate rule: a peak-to-trough decline of at least
-``threshold`` (default 30%) marks a major cycle episode. The rule is
+``threshold`` (default 70%) marks a major cycle episode. The rule is
 deliberately simple so the resulting labels can be reviewed, challenged and
 replaced without hidden assumptions.
 """
@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any, Iterable
 
-DEFAULT_THRESHOLD = 0.30
+DEFAULT_THRESHOLD = 0.70
 
 
 @dataclass(frozen=True, slots=True)
