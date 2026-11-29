@@ -832,23 +832,32 @@ class FirstBatchService:
         report = BatchReport("D5")
         try:
             fetched = connectors.fetch_tftc_flows()
-            mapping = [
-                ("BTC_SPOT_ETF_NET_FLOW", "netFlowUsd"),
-                ("BTC_SPOT_ETF_AUM", "totalNetAssetsUsd"),
-            ]
-            for code, field in mapping:
+        except Exception as exc:  # noqa: BLE001
+            report.skipped.append(f"etf: {exc}")
+            return report
+
+        mapping = [
+            ("BTC_SPOT_ETF_NET_FLOW", "netFlowUsd"),
+            ("BTC_SPOT_ETF_AUM", "totalNetAssetsUsd"),
+        ]
+        for code, field in mapping:
+            try:
                 rows = connectors.tftc_rows(fetched.data, field=field)
                 result = self._ingest(code, "TFTC", rows, batch=f"D5-{code}")
                 report.results.append({"indicator": code, "rows": result.records_inserted})
-            for symbol in ETF_FUNDS:
-                code = f"BTC_ETF_FLOW_{symbol}"
+            except Exception as exc:  # noqa: BLE001
+                report.skipped.append(f"{code}: {exc}")
+
+        for symbol in ETF_FUNDS:
+            code = f"BTC_ETF_FLOW_{symbol}"
+            try:
                 rows = connectors.tftc_per_etf_rows(fetched.data, fund_symbol=symbol)
                 result = self._ingest(code, "TFTC", rows, batch=f"D5-{code}")
                 report.results.append(
                     {"indicator": code, "rows": result.records_inserted, "fund": symbol}
                 )
-        except Exception as exc:  # noqa: BLE001
-            report.skipped.append(f"etf: {exc}")
+            except Exception as exc:  # noqa: BLE001
+                report.skipped.append(f"{symbol}: {exc}")
         return report
 
     def run_derived(self) -> BatchReport:
