@@ -5470,5 +5470,32 @@
     "schema_version": "1.0",
     "source": "binance_usdm_funding_rate_api",
     "symbol": "BTCUSDT"
+  },
+  {
+    "funding_rate": 9.48e-05,
+    "funding_time_ms": 1796112000000,
+    "mark_price": 60669.9,
+    "retrieved_at_utc": "2026-12-02T00:30:07Z",
+    "schema_version": "1.0",
+    "source": "binance_usdm_funding_rate_api",
+    "symbol": "BTCUSDT"
+  },
+  {
+    "funding_rate": 8.935e-05,
+    "funding_time_ms": 1796140800007,
+    "mark_price": 60998.32397826,
+    "retrieved_at_utc": "2026-12-02T00:30:07Z",
+    "schema_version": "1.0",
+    "source": "binance_usdm_funding_rate_api",
+    "symbol": "BTCUSDT"
+  },
+  {
+    "funding_rate": 2.097e-05,
+    "funding_time_ms": 1796169600000,
+    "mark_price": 59673.0,
+    "retrieved_at_utc": "2026-12-02T00:30:07Z",
+    "schema_version": "1.0",
+    "source": "binance_usdm_funding_rate_api",
+    "symbol": "BTCUSDT"
   }
 ]
