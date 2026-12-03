@@ -34,9 +34,17 @@ DAILY_OUTPUT="$(python scripts/run_daily.py 2>&1)"
 DAILY_EXIT=$?
 echo "$DAILY_OUTPUT"
 
-# Rebuild the public CMCI payload from the research database. The database
-# lives only on this host, so the website never computes numbers in the browser.
+# Refresh the CMCI research database incrementally, then rebuild the public
+# payload from it. The database lives only on this host, so the website never
+# computes numbers in the browser. Without this step the public payload would
+# stay frozen at the last manual batch run.
 if [[ -f data/cmci/cmci.db ]]; then
+  ONCHAIN_FLAG=""
+  if [[ "$(date -u +%u)" == "7" ]]; then
+    ONCHAIN_FLAG="--weekly-onchain"
+  fi
+  python scripts/cmci_daily_update.py $ONCHAIN_FLAG \
+    || echo "CMCI daily data update failed (non-fatal)." >&2
   python scripts/cmci_export_web.py || echo "CMCI web export failed (non-fatal)." >&2
 fi
 

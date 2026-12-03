@@ -66,6 +66,7 @@ Halving dates are protocol events from the Bitcoin block schedule; the next halv
 
 ```bash
 python scripts/cmci_first_batch.py --batches d2b,d4b
+python scripts/cmci_daily_update.py          # incremental daily refresh used by cron
 python scripts/cmci_build_core.py --new-version
 python scripts/cmci_cycle_candidates.py     # R0 candidate cycle boundaries
 python scripts/cmci_cycle_phases.py         # R1 candidate phase labels
@@ -84,7 +85,7 @@ python scripts/cmci_cycle_phases.py         # R1 candidate phase labels
 | `/` | **CMCI** — primary product: two-level market stages, cycle-phase candidate, halving countdown, cycle loop, BTC-overlaid stablecoin and ETF charts, cycle history and graded evidence. |
 | `/cyclemark/` | **CycleMark BTC · BFS** — secondary product: the existing daily BTC cycle dashboard. |
 
-The CMCI page reads `data/cmci.json`, which `scripts/cmci_export_web.py` rebuilds from the research database on the server; the browser only renders it and never computes research numbers. `scripts/run_daily.sh` performs the daily refresh and install. The product UI defaults to English with a Chinese toggle.
+The CMCI page reads `data/cmci.json`, which `scripts/cmci_export_web.py` rebuilds from the research database on the server; the browser only renders it and never computes research numbers. `scripts/run_daily.sh` refreshes the CycleMark signals, incrementally appends new CMCI observations (`scripts/cmci_daily_update.py`), rebuilds the payload and publishes it. Because daily bars are only treated as available at the end of the following day, the published as-of date normally lags real time by one day. The product UI defaults to English with a Chinese toggle.
 
 ## Development
 
