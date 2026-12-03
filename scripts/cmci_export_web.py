@@ -146,14 +146,22 @@ def build_payload(
 ) -> dict[str, Any]:
     con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
     try:
-        price = _series(con, PRICE_CODE)
-        price_binance = _series(con, BINANCE_CODE)
+        # Only completed UTC days are published. A still-forming session must
+        # never become the displayed close, even if a partial row exists from an
+        # earlier ingestion run.
+        today = date.today().isoformat()
+
+        def completed_rows(rows: list[list[Any]]) -> list[list[Any]]:
+            return [row for row in rows if row[0] < today]
+
+        price = completed_rows(_series(con, PRICE_CODE))
+        price_binance = completed_rows(_series(con, BINANCE_CODE))
         stablecoin = [
             row
-            for row in _series(con, STABLECOIN_CODE)
+            for row in completed_rows(_series(con, STABLECOIN_CODE))
             if row[0] >= STABLECOIN_RELIABLE_START
         ]
-        etf_daily = _series(con, ETF_FLOW_CODE)
+        etf_daily = completed_rows(_series(con, ETF_FLOW_CODE))
     finally:
         con.close()
     if not price:
@@ -176,7 +184,9 @@ def build_payload(
     latest_stablecoin = stablecoin[-1][1] if stablecoin else None
     latest_binance = price_binance[-1][1] if price_binance else None
     latest_price = price[-1][1]
-    as_of = price_binance[-1][0] if price_binance else price[-1][0]
+    # The as-of date must match the displayed price series, otherwise the page
+    # would claim a fresher date than the close it shows.
+    as_of = price[-1][0] if price else price_binance[-1][0]
 
     points = [(date.fromisoformat(day), value) for day, value in price]
     completed, current_r0 = detect_episodes(points, threshold=0.70)
