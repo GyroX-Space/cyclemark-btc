@@ -505,9 +505,14 @@ def binance_rows(klines: list[list[Any]], *, field: str) -> list[dict[str, Any]]
     """Convert Binance klines to normalized rows for close, volume or trades."""
     index = {"close": 4, "volume": 5, "trades": 8}[field]
     rows: list[dict[str, Any]] = []
+    today = datetime.now(timezone.utc).date()
     for item in klines:
         open_time = int(item[0])
         day = datetime.fromtimestamp(open_time / 1000, tz=timezone.utc).date()
+        if day >= today:
+            # The current UTC day is still forming; never store a partial bar as
+            # a completed daily observation.
+            continue
         start, end = _bounds(day)
         rows.append(
             _row(
@@ -652,11 +657,15 @@ def yahoo_ohlcv_rows(payload: dict[str, Any]) -> tuple[list[dict[str, Any]], lis
 
     close_rows: list[dict[str, Any]] = []
     volume_rows: list[dict[str, Any]] = []
+    today = datetime.now(timezone.utc).date()
     for index, stamp in enumerate(timestamps):
         close = closes[index] if index < len(closes) else None
         if close is None:
             continue
         day = _utc_day(stamp)
+        if day >= today:
+            # Yahoo also returns the in-progress session; exclude it.
+            continue
         start, end = _bounds(day)
         available = _day_plus(day, 1)
         ohlc = {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import date
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -293,6 +293,17 @@ def test_fred_rows_use_vintage_availability():
     assert len(rows) == 1
     assert rows[0]["available_time"] == "2015-03-01T23:59:59Z"
     assert rows[0]["available_time_method"] == "historical_vintage"
+
+
+def test_binance_rows_skip_the_incomplete_current_day():
+    now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+    klines = [
+        [now_ms - 2 * 86_400_000, "1", "1", "1", "100", "10", 0, "0", 5],
+        [now_ms, "1", "1", "1", "999", "0.1", 0, "0", 1],
+    ]
+    rows = connectors.binance_rows(klines, field="close")
+    assert len(rows) == 1
+    assert rows[0]["value"] == 100.0
 
 
 def test_binance_rows_map_close_volume_trades():

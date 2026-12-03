@@ -15,7 +15,8 @@ Versions are research milestones, not releases with a compatibility promise, and
 Daily freshness fix.
 
 - Fixed a real defect: the daily job rebuilt `web/data/cmci.json` from the research database but never appended new observations to that database, so the public page stayed frozen at the last manual batch run (`as_of` 2026-11-28 while the cycle was already in December).
-- Added `scripts/cmci_daily_update.py`: incremental refresh of FRED/ALFRED, Binance, Coin Metrics, DefiLlama, TFTC and derived series, with Blockchain.com charts refreshed weekly. It prints the latest observation and availability date per key series and writes `data/cmci/last_update.json`.
+- Fixed a second defect in the same path: the Binance and Yahoo converters stored the current, still-forming UTC daily bar as if it were a completed observation. Both now skip the current day, so a partial bar can never become the published close.
+- Added `scripts/cmci_daily_update.py`: incremental refresh of FRED/ALFRED, Yahoo, Binance, Coin Metrics, DefiLlama, TFTC and derived series, with Blockchain.com charts refreshed weekly. It prints the latest observation and availability date per key series and writes `data/cmci/last_update.json`.
 - Wired the update into `scripts/run_daily.sh` before the payload rebuild. Daily bars keep the conservative T+1 availability rule, so the published as-of date lags real time by one day by design, not by failure.
 - Telegram delivery remains weekly on Friday (UTC 00:30); the last message was 2026-11-27 and the next is due 2026-12-04. Frequency is pending an explicit product decision.
 

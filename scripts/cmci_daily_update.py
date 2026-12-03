@@ -25,7 +25,7 @@ from cmci.db import Database  # noqa: E402
 from cmci.first_batch import FirstBatchService  # noqa: E402
 from cmci.registry import Registry  # noqa: E402
 
-DAILY_BATCHES = "d2b,d3b,d4,d4b,d5,derived"
+DAILY_BATCHES = "d2,d2b,d3b,d4,d4b,d5,derived"
 KEY_SERIES = {
     "BTC_USD_OHLCV": "BTC price (Binance)",
     "ETH_USD_OHLCV": "ETH price (Binance)",
@@ -101,6 +101,10 @@ def main() -> int:
     for batch in selected:
         if batch == "d1":
             continue
+        elif batch == "d2":
+            # BTC_USD_OHLCV (Yahoo) is the long price history used for cycle
+            # detection and the public chart; Binance is the primary daily feed.
+            report["D2-Yahoo"] = service.run_d2_yahoo().__dict__
         elif batch == "d2b":
             report["D2-Binance"] = service.run_d2_binance().__dict__
         elif batch == "d3":
