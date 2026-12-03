@@ -18,7 +18,8 @@ Daily freshness fix.
 - Fixed a second defect in the same path: the Binance and Yahoo converters stored the current, still-forming UTC daily bar as if it were a completed observation. Both now skip the current day, so a partial bar can never become the published close.
 - Added `scripts/cmci_daily_update.py`: incremental refresh of FRED/ALFRED, Yahoo, Binance, Coin Metrics, DefiLlama, TFTC and derived series, with Blockchain.com charts refreshed weekly. It prints the latest observation and availability date per key series and writes `data/cmci/last_update.json`.
 - Wired the update into `scripts/run_daily.sh` before the payload rebuild. Daily bars keep the conservative T+1 availability rule, so the published as-of date lags real time by one day by design, not by failure.
-- Telegram delivery remains weekly on Friday (UTC 00:30); the last message was 2026-11-27 and the next is due 2026-12-04. Frequency is pending an explicit product decision.
+- Telegram delivery stays weekly on Friday (UTC 00:30), confirmed by the owner on 2026-12-03. The last message was 2026-11-27 and the next is due 2026-12-04; a manual delivery test on 2026-12-03 reached all four configured chats, so the channel itself is healthy.
+- Note: the six partial 2026-12-03 Binance rows written before the guard existed cannot be deleted under the append-only rule; the next run appends the completed bar for that day as a newer vintage, which supersedes the partial value in every read.
 
 ## 0.5.0 — 2026-12-02
 
