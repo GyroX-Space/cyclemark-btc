@@ -1,18 +1,18 @@
 {
-  "bfs": 41.79,
+  "bfs": 43.97,
   "bfs_status": "provisional_unvalidated",
   "bos": null,
   "data_quality": {
     "core_price": {
-      "assessed_at_utc": "2026-12-04T00:30:06Z",
+      "assessed_at_utc": "2026-12-05T00:30:07Z",
       "duplicate_open_time_count": 0,
-      "expected_calendar_days": 3396,
+      "expected_calendar_days": 3397,
       "fatal_issues": [],
-      "finalized_candle_count": 3396,
+      "finalized_candle_count": 3397,
       "first_candle_date_utc": "2017-08-17",
       "irregular_close_time_count": 0,
       "is_stale": false,
-      "last_candle_date_utc": "2026-12-03",
+      "last_candle_date_utc": "2026-12-04",
       "latest_candle_age_days": 1,
       "missing_date_count": 0,
       "missing_dates_truncated": false,
@@ -21,9 +21,9 @@
       "source_fetch": {
         "duplicate_rows_dropped": 0,
         "pages": 4,
-        "raw_rows": 3397,
+        "raw_rows": 3398,
         "requested_start_time_ms": null,
-        "retrieved_at_utc": "2026-12-04T00:30:07Z",
+        "retrieved_at_utc": "2026-12-05T00:30:07Z",
         "source": "binance_spot_api"
       },
       "warnings": [
@@ -40,24 +40,24 @@
       }
     }
   },
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "dimension_scores": {
     "capitulation_panic": null,
-    "cycle_position": 72.65,
+    "cycle_position": 79.93,
     "flows_market_structure": null,
-    "trend_price_structure": 10.93,
+    "trend_price_structure": 8.0,
     "valuation_cost_basis": null
   },
   "feature_values": {
-    "drawdown_from_all_time_high_pct": -58.12,
-    "momentum_30d_pct": -31.76,
-    "momentum_90d_pct": -33.65,
-    "price_vs_sma_200_pct": -25.82,
-    "prior_30d_low_usd": 76325.98,
-    "recent_30d_low_usd": 50855.0
+    "drawdown_from_all_time_high_pct": -63.95,
+    "momentum_30d_pct": -43.48,
+    "momentum_90d_pct": -43.01,
+    "price_vs_sma_200_pct": -35.99,
+    "prior_30d_low_usd": 75736.38,
+    "recent_30d_low_usd": 42000.0
   },
-  "first_published_at_utc": "2026-12-04T00:30:06Z",
-  "generated_at_utc": "2026-12-04T00:30:06Z",
+  "first_published_at_utc": "2026-12-05T00:30:07Z",
+  "generated_at_utc": "2026-12-05T00:30:07Z",
   "limitations": [
     "Valuation, capitulation, and flows dimensions are unavailable in core scoring.",
     "Third-party calculated indicators are auxiliary context only and are excluded from BFS.",
@@ -69,10 +69,10 @@
       "core_score_role": "research_archive_only_excluded_from_core_scores",
       "funding_observations_retrieved": 500,
       "latest_funding_rate": {
-        "funding_rate": 7.848e-05,
-        "funding_time_ms": 1796342400006,
-        "mark_price": 52829.1,
-        "retrieved_at_utc": "2026-12-04T00:30:08Z",
+        "funding_rate": 1.304e-05,
+        "funding_time_ms": 1796428800003,
+        "mark_price": 45466.8,
+        "retrieved_at_utc": "2026-12-05T00:30:08Z",
         "schema_version": "1.0",
         "source": "binance_usdm_funding_rate_api",
         "symbol": "BTCUSDT"
@@ -80,23 +80,23 @@
     },
     "fear_greed": {
       "classification": "Extreme Fear",
-      "observation_timestamp_utc": "2026-12-04T00:00:00Z",
-      "retrieved_at_utc": "2026-12-04T00:30:08Z",
+      "observation_timestamp_utc": "2026-12-05T00:00:00Z",
+      "retrieved_at_utc": "2026-12-05T00:30:08Z",
       "source": "alternative_me_fear_greed_api",
-      "value": 6
+      "value": 9
     },
     "price": {
-      "candle_close_time_utc": "2026-12-03T23:59:59.999000Z",
-      "candle_date_utc": "2026-12-03",
-      "drawdown_from_365d_high_pct": -46.03,
-      "drawdown_from_all_time_high_pct": -58.12,
-      "history_candles": 3396,
-      "momentum_30d_pct": -31.76,
-      "momentum_90d_pct": -33.65,
+      "candle_close_time_utc": "2026-12-04T23:59:59.999000Z",
+      "candle_date_utc": "2026-12-04",
+      "drawdown_from_365d_high_pct": -53.54,
+      "drawdown_from_all_time_high_pct": -63.95,
+      "history_candles": 3397,
+      "momentum_30d_pct": -43.48,
+      "momentum_90d_pct": -43.01,
       "price_source": "Binance public spot market API",
-      "price_usd": 52853.16,
-      "price_vs_sma_200_pct": -25.82,
-      "sma_200_usd": 71245.28,
+      "price_usd": 45500.0,
+      "price_vs_sma_200_pct": -35.99,
+      "sma_200_usd": 71087.77,
       "symbol": "BTCUSDT"
     }
   },
@@ -118,19 +118,19 @@
   "sources": {
     "auxiliary_sentiment": {
       "name": "Alternative.me Crypto Fear & Greed Index",
-      "retrieved_at_utc": "2026-12-04T00:30:08Z",
+      "retrieved_at_utc": "2026-12-05T00:30:08Z",
       "role": "display_only_excluded_from_core_scores"
     },
     "derivatives_funding": {
       "archive_path": "data/market/binance_funding_rates.json",
       "name": "Binance USD-M BTCUSDT perpetual funding-rate API",
-      "retrieved_at_utc": "2026-12-04T00:30:08Z",
+      "retrieved_at_utc": "2026-12-05T00:30:08Z",
       "role": "raw_exchange_observation_archived_not_used_in_core_scores"
     },
     "price": {
       "name": "Binance public spot market API",
       "point_in_time_history_verified": false,
-      "retrieved_at_utc": "2026-12-04T00:30:06Z"
+      "retrieved_at_utc": "2026-12-05T00:30:07Z"
     }
   },
   "state": null,
