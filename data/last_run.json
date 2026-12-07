@@ -1,12 +1,12 @@
 {
-  "run_at_utc": "2026-12-06T00:31:01Z",
+  "run_at_utc": "2026-12-07T00:30:48Z",
   "host": "ip-172-31-28-76.ap-northeast-2.compute.internal",
-  "repo_commit": "4f1c14ee8306e3bac1636ed36f93e15141c73124",
+  "repo_commit": "7a5eaebba0ace06fa2e1063feac8c2243842cd99",
   "exit_code": 0,
   "outcome": "success",
-  "record_date": 2026-12-05,
+  "record_date": 2026-12-06,
   "revision": 1,
-  "price_usd": 43078.71,
-  "bfs": 44.74,
+  "price_usd": 46428.74,
+  "bfs": 43.72,
   "configured_weight_coverage_pct": 40.0
 }
